@@ -1,0 +1,107 @@
+import { useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import { ArrowLeft, Lock, Mail, Shield } from "lucide-react";
+import toast from "react-hot-toast";
+import { useAuth } from "../../context/AuthContext";
+import ThemeToggle from "../../components/ui/ThemeToggle";
+
+const AdminLogin = () => {
+  const navigate = useNavigate();
+  const { isAuthenticated, dashboardPath, login, logout } = useAuth();
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [submitting, setSubmitting] = useState(false);
+
+  if (isAuthenticated) return <Navigate to={dashboardPath} replace />;
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      const path = await login({ email: form.email, password: form.password });
+      if (!path.startsWith("/admin")) {
+        logout();
+        toast.error("This portal is for admins only. Please use your role's portal.");
+        return;
+      }
+      toast.success("Welcome, Admin!");
+      navigate(path, { replace: true });
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Invalid email or password");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0f172a] px-4 py-10">
+      <div className="absolute -left-20 -top-20 h-80 w-80 rounded-full bg-indigo-500/25 blur-3xl" />
+      <div className="absolute -bottom-20 -right-20 h-80 w-80 rounded-full bg-purple-500/25 blur-3xl" />
+
+      <div className="absolute right-4 top-4">
+        <ThemeToggle />
+      </div>
+
+      <div className="relative z-10 w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur-xl">
+        <Link to="/" className="mb-6 inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white">
+          <ArrowLeft size={16} /> Back to portals
+        </Link>
+
+        <div className="mb-8 text-center">
+          <div className="mb-4 inline-flex rounded-2xl bg-indigo-500/15 p-4">
+            <Shield size={36} className="text-indigo-400" />
+          </div>
+          <h1 className="text-3xl font-bold text-white">Admin Login</h1>
+          <p className="mt-2 text-sm text-gray-400">Sign in to the admin portal</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <label className="mb-2 block text-sm font-medium text-gray-300">Email Address</label>
+            <div className="flex h-13 items-center gap-3 rounded-xl border border-gray-700 bg-[#1f2937] px-4 transition-all focus-within:border-indigo-500">
+              <Mail size={18} className="shrink-0 text-gray-500" />
+              <input
+                type="email"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                placeholder="admin@school.com"
+                className="h-12 w-full bg-transparent text-sm text-white outline-none placeholder:text-gray-600"
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-medium text-gray-300">Password</label>
+            <div className="flex h-13 items-center gap-3 rounded-xl border border-gray-700 bg-[#1f2937] px-4 transition-all focus-within:border-indigo-500">
+              <Lock size={18} className="shrink-0 text-gray-500" />
+              <input
+                type="password"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                placeholder="Enter password"
+                className="h-12 w-full bg-transparent text-sm text-white outline-none placeholder:text-gray-600"
+                required
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="flex h-12 w-full items-center justify-center rounded-xl bg-indigo-600 font-semibold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            {submitting ? "Signing in..." : "Sign In as Admin"}
+          </button>
+        </form>
+
+        <div className="mt-6 rounded-xl border border-gray-700/50 bg-[#1f2937]/60 p-4 text-sm text-gray-400">
+          <p className="font-medium text-gray-300">Demo credentials</p>
+          <p className="mt-1">Email: <span className="text-gray-200">admin@gmail.com</span></p>
+          <p>Password: <span className="text-gray-200">admin123</span></p>
+        </div>
+      </div>
+    </main>
+  );
+};
+
+export default AdminLogin;

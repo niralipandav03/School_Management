@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(head -50)",
+      "PowerShell(Get-ChildItem \"N:\\\\MERN\\\\School_mangement\\\\backend\" -Name | Where-Object { $_ -notmatch \"node_modules\" })",
+      "Bash(node seed.js)",
+      "Bash(npm run *)",
+      "Bash(npx vite *)",
+      "Bash(node -e ' *)",
+      "Bash(echo.)",
+      "Read(//mnt/n/MERN/School_mangement/**)",
+      "Bash(node -e \"require\\('./Controller/parentController'\\)\")",
+      "Bash(node -e \"require\\('N:/MERN/School_mangement/backend/Controller/parentController'\\)\")",
+      "Bash(node -e \"require\\('N:/MERN/School_mangement/backend/routes/parentRoutes'\\)\")",
+      "Bash(node -e \"require\\('N:/MERN/School_mangement/backend/server'\\)\")"
+    ]
+  }
+}
