@@ -9,7 +9,7 @@ const ThemeToggle = () => {
     <button
       type="button"
       onClick={toggleTheme}
-      className="grid h-10 w-10 place-items-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-indigo-400"
+      className="grid h-10 w-10 place-items-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-blue-500"
       aria-label="Toggle theme"
       title="Toggle theme"
     >

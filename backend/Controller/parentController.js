@@ -15,7 +15,7 @@ const generateReceiptNumber = () =>
 
 /* ── Register a parent ─────────────────────────────────────────────── */
 const registerParent = async (req, res) => {
-  const { name, email, password, phone, address, relation, childRollNumber } = req.body;
+  const { name, email, password, fatherName, motherName, phone, address, relation, childRollNumber } = req.body;
 
   if (!name || !email || !password) {
     return res.status(400).json({ success: false, message: "name, email, and password are required" });
@@ -35,7 +35,7 @@ const registerParent = async (req, res) => {
     if (student) children.push(student._id);
   }
 
-  const parent = await Parent.create({ user: user._id, phone, address, relation, children });
+  const parent = await Parent.create({ user: user._id, fatherName, motherName, phone, address, relation, children });
 
   res.status(201).json({
     success: true,
@@ -134,7 +134,7 @@ const getChildDashboard = async (req, res) => {
     Fee.find({ student: student._id }),
     Result.find({ student: student._id }).populate({ path: "exam", select: "name maxMarks" }),
     Exam.find({ examDate: { $gte: new Date() } }).sort({ examDate: 1 }).limit(5),
-    Notification.find({ $or: [{ targetRole: "all" }, { targetRole: "student" }] })
+    Notification.find({ $or: [{ targetRole: "all" }, { targetRole: "student" }, { targetRole: "parent" }] })
       .sort({ createdAt: -1 }).limit(5),
   ]);
 
@@ -254,7 +254,7 @@ const getChildAssignments = async (req, res) => {
 /* ── Notifications ───────────────────────────────────────────────────── */
 const getParentNotifications = async (req, res) => {
   const notifications = await Notification.find({
-    $or: [{ targetRole: "all" }, { targetRole: "student" }],
+    $or: [{ targetRole: "all" }, { targetRole: "student" }, { targetRole: "parent" }],
   })
     .populate("sentBy", "name role")
     .sort({ createdAt: -1 })

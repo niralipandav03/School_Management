@@ -6,7 +6,14 @@ const createClass = async (req, res) => {
 };
 
 const getClasses = async (req, res) => {
-  const classes = await Class.find().sort({ name: 1 });
+  const classes = await Class.find();
+  // Sort numerically by the number in the class name ("Class 2" before "Class 10")
+  // instead of alphabetically, which would otherwise order 10, 11, 12 before 2.
+  classes.sort((a, b) => {
+    const numA = parseInt(a.name.match(/\d+/)?.[0] ?? "0", 10);
+    const numB = parseInt(b.name.match(/\d+/)?.[0] ?? "0", 10);
+    return numA - numB || a.name.localeCompare(b.name);
+  });
   res.json({ success: true, count: classes.length, data: classes });
 };
 

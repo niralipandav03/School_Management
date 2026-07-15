@@ -34,7 +34,7 @@ const StudentAssignments = () => {
       <div className="grid gap-4 sm:grid-cols-3">
         {[
           ["Total", assignments.length, ""],
-          ["Pending", pending.length, "text-indigo-400"],
+          ["Pending", pending.length, "text-blue-500"],
           ["Overdue", overdue.length, "text-red-400"],
         ].map(([label, count, cls]) => (
           <div key={label} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
@@ -55,7 +55,7 @@ const StudentAssignments = () => {
                   className={`rounded-lg border-l-4 px-4 py-4 ${
                     overdue
                       ? "border-red-500 bg-red-500/5"
-                      : "border-indigo-500 bg-indigo-500/5"
+                      : "border-blue-600 bg-blue-600/5"
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -66,7 +66,7 @@ const StudentAssignments = () => {
                       )}
                       <div className="mt-2 flex flex-wrap gap-3 text-xs text-[var(--muted)]">
                         {item.section && (
-                          <span className="rounded-full bg-indigo-500/10 px-2 py-0.5 text-indigo-400 font-medium">
+                          <span className="rounded-full bg-blue-600/10 px-2 py-0.5 text-blue-500 font-medium">
                             Section {item.section}
                           </span>
                         )}

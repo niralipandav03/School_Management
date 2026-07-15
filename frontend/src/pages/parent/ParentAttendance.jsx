@@ -4,7 +4,7 @@ import toast from "react-hot-toast";
 import { getChildAttendance, getMyChildren } from "../../api/parentApi";
 
 const statusColor = {
-  present: "bg-green-500/15 text-green-400",
+  present: "bg-blue-500/15 text-blue-400",
   late: "bg-yellow-500/15 text-yellow-400",
   absent: "bg-red-500/15 text-red-400",
   holiday: "bg-blue-500/15 text-blue-400",
@@ -73,7 +73,7 @@ const ParentAttendance = () => {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[
             { label: "Total Days", value: stats.total, cls: "bg-blue-500/10 text-blue-400" },
-            { label: "Present", value: stats.present, cls: "bg-green-500/10 text-green-400" },
+            { label: "Present", value: stats.present, cls: "bg-blue-500/10 text-blue-400" },
             { label: "Absent", value: stats.absent, cls: "bg-red-500/10 text-red-400" },
             { label: "Percentage", value: `${stats.percentage}%`, cls: "bg-amber-500/10 text-amber-400" },
           ].map((s) => (

@@ -6,7 +6,7 @@ import PageShell from "../../components/ui/PageShell";
 import Loader from "../../components/ui/Loader";
 
 const typeColor = {
-  exam: "border-indigo-500",
+  exam: "border-blue-600",
   fee: "border-yellow-500",
   holiday: "border-emerald-500",
   general: "border-[var(--muted)]",

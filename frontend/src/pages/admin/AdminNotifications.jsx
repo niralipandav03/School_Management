@@ -23,11 +23,12 @@ const TYPE_OPTIONS = [
 const TARGET_OPTIONS = [
   { value: "student", label: "Students Only" },
   { value: "teacher", label: "Teachers Only" },
-  { value: "all", label: "Everyone (Students + Teachers)" },
+  { value: "parent", label: "Parents Only" },
+  { value: "all", label: "Everyone" },
 ];
 
 const typeColor = {
-  exam: "border-indigo-500 bg-indigo-500/5",
+  exam: "border-blue-600 bg-blue-600/5",
   fee: "border-yellow-500 bg-yellow-500/5",
   holiday: "border-emerald-500 bg-emerald-500/5",
   general: "border-[var(--border)] bg-[var(--field)]",
@@ -35,8 +36,9 @@ const typeColor = {
 };
 
 const targetBadge = {
-  student: "bg-indigo-500/15 text-indigo-400",
+  student: "bg-blue-600/15 text-blue-500",
   teacher: "bg-emerald-500/15 text-emerald-400",
+  parent: "bg-amber-500/15 text-amber-400",
   all: "bg-yellow-500/15 text-yellow-400",
 };
 
@@ -97,12 +99,12 @@ const AdminNotifications = () => {
   return (
     <PageShell
       title="Notifications"
-      subtitle="Send announcements to students, teachers, or everyone."
+      subtitle="Send announcements to students, teachers, parents, or everyone."
       actions={
         <button
           type="button"
           onClick={() => setShowForm((v) => !v)}
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-500 px-4 text-sm font-semibold text-white hover:bg-indigo-400"
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-500"
         >
           <Plus size={18} /> New Notification
         </button>
@@ -168,7 +170,7 @@ const AdminNotifications = () => {
             </button>
             <button
               disabled={saving}
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-500 px-4 text-sm font-semibold text-white disabled:opacity-60"
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60"
             >
               <Send size={16} />
               {saving ? "Sending…" : "Send"}
@@ -178,11 +180,12 @@ const AdminNotifications = () => {
       )}
 
       {/* Stats */}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-4">
         {[
           ["Total Sent", notifications.length, ""],
-          ["To Students", notifications.filter((n) => n.targetRole === "student" || n.targetRole === "all").length, "text-indigo-400"],
+          ["To Students", notifications.filter((n) => n.targetRole === "student" || n.targetRole === "all").length, "text-blue-500"],
           ["To Teachers", notifications.filter((n) => n.targetRole === "teacher" || n.targetRole === "all").length, "text-emerald-400"],
+          ["To Parents", notifications.filter((n) => n.targetRole === "parent" || n.targetRole === "all").length, "text-amber-400"],
         ].map(([label, count, cls]) => (
           <div key={label} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
             <p className="text-sm text-[var(--muted)]">{label}</p>
@@ -213,7 +216,7 @@ const AdminNotifications = () => {
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-semibold text-[var(--text)]">{n.title}</p>
                       <span className={`rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${targetBadge[n.targetRole] || ""}`}>
-                        → {n.targetRole === "all" ? "Everyone" : n.targetRole === "teacher" ? "Teachers" : "Students"}
+                        → {n.targetRole === "all" ? "Everyone" : n.targetRole === "teacher" ? "Teachers" : n.targetRole === "parent" ? "Parents" : "Students"}
                       </span>
                       {n.type && (
                         <span className="rounded-full bg-[var(--field)] px-2 py-0.5 text-xs capitalize text-[var(--muted)]">

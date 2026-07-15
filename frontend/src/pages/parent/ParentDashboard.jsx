@@ -98,7 +98,7 @@ const ParentDashboard = () => {
 
           {/* Stats */}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard icon={ClipboardCheck} label="Attendance" value={`${d.attendancePercentage}%`} sub={`${d.attendanceStats?.present} present / ${d.attendanceStats?.absent} absent`} color="bg-green-500/10 text-green-400" />
+            <StatCard icon={ClipboardCheck} label="Attendance" value={`${d.attendancePercentage}%`} sub={`${d.attendanceStats?.present} present / ${d.attendanceStats?.absent} absent`} color="bg-blue-500/10 text-blue-400" />
             <StatCard icon={ReceiptText} label="Pending Fees" value={d.feeStatus?.pending} sub={d.feeStatus?.totalDue > 0 ? `₹${d.feeStatus.totalDue.toLocaleString()} due` : "All clear"} color="bg-red-500/10 text-red-400" />
             <StatCard icon={TrendingUp} label="Avg. Score" value={d.academics?.averagePercentage != null ? `${d.academics.averagePercentage}%` : "—"} sub={`${d.academics?.examsTaken} exams taken`} color="bg-blue-500/10 text-blue-400" />
             <StatCard icon={BookOpen} label="Upcoming Exams" value={d.upcomingExams?.length} sub="in the next days" color="bg-amber-500/10 text-amber-400" />

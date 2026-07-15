@@ -8,7 +8,7 @@ import { getChildFees, getMyChildren, payChildFee } from "../../api/parentApi";
 
 /* ── helpers ─────────────────────────────────────────────────────────── */
 const STATUS_STYLE = {
-  paid:    "bg-green-500/15 text-green-400 border-green-500/25",
+  paid:    "bg-blue-500/15 text-blue-400 border-blue-500/25",
   pending: "bg-yellow-500/15 text-yellow-400 border-yellow-500/25",
   overdue: "bg-red-500/15 text-red-400 border-red-500/25",
   partial: "bg-blue-500/15 text-blue-400 border-blue-500/25",
@@ -76,9 +76,9 @@ const PayModal = ({ fee, studentId, onClose, onSuccess }) => {
   if (receipt) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
-        <div className="w-full max-w-sm rounded-3xl border border-green-500/20 bg-[var(--surface)] p-8 text-center shadow-2xl">
-          <div className="mx-auto mb-5 h-20 w-20 rounded-full bg-green-500/15 flex items-center justify-center">
-            <CheckCircle2 size={40} className="text-green-400" />
+        <div className="w-full max-w-sm rounded-3xl border border-blue-500/20 bg-[var(--surface)] p-8 text-center shadow-2xl">
+          <div className="mx-auto mb-5 h-20 w-20 rounded-full bg-blue-500/15 flex items-center justify-center">
+            <CheckCircle2 size={40} className="text-blue-400" />
           </div>
           <h2 className="text-xl font-black text-[var(--text)]">Payment Successful!</h2>
           <p className="mt-2 text-sm text-[var(--muted)]">Your payment has been processed.</p>
@@ -87,12 +87,12 @@ const PayModal = ({ fee, studentId, onClose, onSuccess }) => {
             <Row label="Amount Paid"    value={`₹${receipt.amount?.toLocaleString()}`} />
             <Row label="Receipt No."    value={receipt.receiptNumber} mono />
             <Row label="Transaction ID" value={receipt.transactionId} mono />
-            <Row label="Status"         value={<span className="text-green-400 font-bold capitalize">{receipt.feeStatus}</span>} />
+            <Row label="Status"         value={<span className="text-blue-400 font-bold capitalize">{receipt.feeStatus}</span>} />
             <Row label="Paid At"        value={new Date(receipt.paidAt).toLocaleString()} />
           </div>
 
           <button onClick={handleDone}
-            className="mt-6 w-full rounded-xl bg-green-600 py-3 text-sm font-bold text-white hover:bg-green-500 transition">
+            className="mt-6 w-full rounded-xl bg-blue-600 py-3 text-sm font-bold text-white hover:bg-blue-500 transition">
             Done
           </button>
         </div>
@@ -209,7 +209,7 @@ const PayModal = ({ fee, studentId, onClose, onSuccess }) => {
 
           {/* security note */}
           <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
-            <BadgeCheck size={13} className="text-green-400 shrink-0" />
+            <BadgeCheck size={13} className="text-blue-400 shrink-0" />
             256-bit SSL encrypted · Safe & secure payment
           </div>
         </div>
@@ -372,7 +372,7 @@ const ParentFees = () => {
                     <tr key={f._id} className="hover:bg-[var(--field)]/50 transition-colors">
                       <td className="px-5 py-4 font-semibold text-[var(--text)]">{f.title || "Fee"}</td>
                       <td className="px-5 py-4 text-[var(--text)]">₹{f.amount?.toLocaleString()}</td>
-                      <td className="px-5 py-4 text-green-400">₹{f.paidAmount?.toLocaleString()}</td>
+                      <td className="px-5 py-4 text-blue-400">₹{f.paidAmount?.toLocaleString()}</td>
                       <td className="px-5 py-4 font-bold text-red-400">{balance > 0 ? `₹${balance.toLocaleString()}` : "—"}</td>
                       <td className="px-5 py-4 text-[var(--muted)]">
                         {f.dueDate ? new Date(f.dueDate).toLocaleDateString("en-IN", { day:"2-digit", month:"short", year:"numeric" }) : "—"}
@@ -392,7 +392,7 @@ const ParentFees = () => {
                             Pay Now
                           </button>
                         ) : (
-                          <span className="flex items-center gap-1 text-xs font-semibold text-green-400">
+                          <span className="flex items-center gap-1 text-xs font-semibold text-blue-400">
                             <CheckCircle2 size={13} /> Paid
                           </span>
                         )}

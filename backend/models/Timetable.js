@@ -24,6 +24,6 @@ const timetableSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-timetableSchema.index({ section: 1, day: 1 }, { unique: true });
+timetableSchema.index({ class: 1, section: 1, day: 1 }, { unique: true });
 
 module.exports = mongoose.model("Timetable", timetableSchema);

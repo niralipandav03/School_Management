@@ -8,11 +8,13 @@ import RoleLayout from "./layouts/RoleLayout";
 import Landing from "./pages/auth/Landing";
 import UnifiedLogin from "./pages/auth/UnifiedLogin";
 import UnifiedRegister from "./pages/auth/UnifiedRegister";
+import AdminLogin from "./pages/auth/AdminLogin";
 
 // Admin panel
 import Dashboard from "./pages/dashboard/Dashboard";
 import Students from "./pages/students/Students";
 import Teachers from "./pages/teachers/Teachers";
+import Classes from "./pages/classes/Classes";
 import Courses from "./pages/courses/Courses";
 import Attendance from "./pages/attendance/Attendance";
 import Exams from "./pages/exams/Exams";
@@ -60,8 +62,8 @@ function App() {
         {/* ── Auth routes ── */}
         <Route path="/login"    element={<UnifiedLogin />} />
         <Route path="/register" element={<UnifiedRegister />} />
+        <Route path="/admin/login" element={<AdminLogin />} />
         {/* Legacy redirects for old role-specific URLs */}
-        <Route path="/admin/login"      element={<Navigate to="/login?role=admin"          replace />} />
         <Route path="/teacher/login"    element={<Navigate to="/login?role=teacher"        replace />} />
         <Route path="/teacher/register" element={<Navigate to="/register?role=teacher"     replace />} />
         <Route path="/student/login"    element={<Navigate to="/login?role=student"        replace />} />
@@ -76,6 +78,7 @@ function App() {
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="students" element={<Students />} />
             <Route path="teachers" element={<Teachers />} />
+            <Route path="classes" element={<Classes />} />
             <Route path="courses" element={<Courses />} />
             <Route path="attendance" element={<Attendance />} />
             <Route path="exams" element={<Exams />} />

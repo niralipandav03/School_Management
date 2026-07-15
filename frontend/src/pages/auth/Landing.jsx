@@ -2,21 +2,21 @@ import { useEffect, useRef, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import axios from "axios";
 import {
-  ArrowRight, BookOpen, Bus, Calendar, ChevronDown,
-  GraduationCap, Heart, Mail, MapPin, Menu,
-  MessageSquare, Phone, School, Shield, Star,
-  Trophy, Users, X, Zap, CheckCircle2, PlayCircle,
-  BarChart3, Bell, ClipboardList, DollarSign,
+  ArrowRight, BookOpen, ChevronDown, ChevronLeft, ChevronRight,
+  GraduationCap, Heart, Mail, MapPin, Menu, MessageSquare, Moon,
+  Phone, School, Shield, Star, Sun, Trophy, Users, X,
+  CheckCircle2, PlayCircle, DollarSign, Plus, Minus,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 
-/* ── public teachers API (no auth) ───────────────────────────────── */
+/* ── API ──────────────────────────────────────────────────── */
 const fetchPublicTeachers = () =>
   axios.get("http://localhost:5001/api/teachers/public")
-    .then((r) => r.data?.data || [])
+    .then(r => r.data?.data || [])
     .catch(() => []);
 
-/* ── counter hook ─────────────────────────────────────────────────── */
+/* ── counter hook ─────────────────────────────────────────── */
 const useCountUp = (target, duration = 2000, started = false) => {
   const [count, setCount] = useState(0);
   useEffect(() => {
@@ -33,94 +33,160 @@ const useCountUp = (target, duration = 2000, started = false) => {
   return count;
 };
 
-/* ── static data ──────────────────────────────────────────────────── */
+/* ── stat item ── */
+function StatItem({ val, suf, label, icon: Icon, started }) {
+  const count = useCountUp(val, 2000, started);
+  return (
+    <div className="flex flex-col items-center gap-3 text-center">
+      <div className="h-14 w-14 rounded-2xl bg-white/20 flex items-center justify-center">
+        <Icon size={26} className="text-white" />
+      </div>
+      <p className="text-4xl font-black text-white tabular-nums">
+        {count.toLocaleString()}{suf}
+      </p>
+      <p className="text-[13px] text-blue-100 font-medium">{label}</p>
+    </div>
+  );
+}
+
+/* ── static data ──────────────────────────────────────────── */
 const NAV_LINKS = [
   { label: "Home",       href: "#home"       },
-  { label: "About",      href: "#about"      },
-  { label: "Features",   href: "#features"   },
+  { label: "Courses",    href: "#courses"    },
+  { label: "Academics",  href: "#about"      },
   { label: "Admissions", href: "#admissions" },
-  { label: "Gallery",    href: "#gallery"    },
+  { label: "Faculty",    href: "#teachers"   },
+  { label: "Blog",       href: "#blog"       },
   { label: "Contact",    href: "#contact"    },
 ];
 
 const SIGN_IN_PORTALS = [
-  { label: "Admin",   icon: Shield,        to: "/login?role=admin",   color: "text-violet-400",  bg: "hover:bg-violet-500/10" },
-  { label: "Teacher", icon: School,        to: "/login?role=teacher", color: "text-blue-400",    bg: "hover:bg-blue-500/10"   },
-  { label: "Student", icon: GraduationCap, to: "/login?role=student", color: "text-emerald-400", bg: "hover:bg-emerald-500/10"},
-  { label: "Parent",  icon: Heart,         to: "/login?role=parent",  color: "text-amber-400",   bg: "hover:bg-amber-500/10"  },
+  { label: "Admin",   icon: Shield,        to: "/admin/login",        color: "text-violet-600", bg: "hover:bg-violet-50 dark:hover:bg-violet-900/20"  },
+  { label: "Teacher", icon: School,        to: "/login?role=teacher", color: "text-blue-600",   bg: "hover:bg-blue-50 dark:hover:bg-blue-900/20"      },
+  { label: "Student", icon: GraduationCap, to: "/login?role=student", color: "text-emerald-600",bg: "hover:bg-emerald-50 dark:hover:bg-emerald-900/20"},
+  { label: "Parent",  icon: Heart,         to: "/login?role=parent",  color: "text-amber-600",  bg: "hover:bg-amber-50 dark:hover:bg-amber-900/20"    },
+];
+
+const HERO_SLIDES = [
+  {
+    img: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1400&q=80",
+    badge: "Welcome to Growth School",
+    headline: "Start Your Beautiful",
+    highlight: "And Bright Future",
+    sub: "We connect students, teachers, parents and administrators in one seamless platform — making every school run smarter, faster and more transparently.",
+  },
+  {
+    img: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=1400&q=80",
+    badge: "Excellence in Education",
+    headline: "Excellence in",
+    highlight: "Education Awaits",
+    sub: "Empowering students with world-class facilities, dedicated mentors and an innovative learning environment built for tomorrow.",
+  },
+  {
+    img: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=1400&q=80",
+    badge: "Join 5000+ Students",
+    headline: "Learn, Grow and",
+    highlight: "Achieve Success",
+    sub: "Join thousands of students who have transformed their futures through quality education, hands-on experience and passionate faculty.",
+  },
+];
+
+const FEATURE_CARDS = [
+  { num: "01", icon: Trophy,     title: "Scholarship Facility",  desc: "Merit-based scholarships and need-based financial aid to ensure every deserving student gets the best education." },
+  { num: "02", icon: School,     title: "Skilled Lecturers",     desc: "Highly qualified faculty with years of experience, dedicated to making every lesson impactful and inspiring."       },
+  { num: "03", icon: BookOpen,   title: "Book Library Facility", desc: "Extensive digital and physical library with thousands of titles, open 24/7 for all enrolled students."              },
+  { num: "04", icon: DollarSign, title: "Affordable Price",      desc: "World-class education at transparent, competitive fees with flexible payment options for every family."               },
 ];
 
 const STATS = [
-  { val: 5000, suf: "+", label: "Students",   icon: Users,    g: "from-violet-500 to-indigo-500"  },
-  { val: 300,  suf: "+", label: "Teachers",   icon: School,   g: "from-blue-500 to-cyan-500"      },
-  { val: 50,   suf: "+", label: "Classes",    icon: BookOpen, g: "from-emerald-500 to-teal-500"   },
-  { val: 98,   suf: "%", label: "Satisfied",  icon: Trophy,   g: "from-amber-500 to-orange-500"   },
+  { val: 500,  suf: "+", label: "Total Courses",   icon: BookOpen },
+  { val: 1900, suf: "+", label: "Our Students",    icon: Users    },
+  { val: 750,  suf: "+", label: "Total Lecturers", icon: School   },
+  { val: 30,   suf: "",  label: "Win Awards",      icon: Trophy   },
 ];
 
-const FEATURES = [
-  { icon: Users,         label: "Student Management",  desc: "Full student profiles, enrolment records, progress and academic history in one place.", color: "bg-violet-500/15 text-violet-400",  ring: "border-violet-500/20" },
-  { icon: School,        label: "Teacher Management",  desc: "Assign classes, manage schedules, track workload and review teacher performance.",       color: "bg-blue-500/15 text-blue-400",     ring: "border-blue-500/20"   },
-  { icon: ClipboardList, label: "Attendance Tracking", desc: "Daily digital roll call with real-time parent SMS alerts and monthly trend reports.",     color: "bg-emerald-500/15 text-emerald-400",ring: "border-emerald-500/20"},
-  { icon: DollarSign,    label: "Fee Management",      desc: "Online fee payments, automated receipts, due-date reminders and revenue analytics.",      color: "bg-amber-500/15 text-amber-400",   ring: "border-amber-500/20"  },
-  { icon: BarChart3,     label: "Exam & Results",      desc: "Schedule exams, upload marks, auto-grade and publish results the moment they are ready.", color: "bg-rose-500/15 text-rose-400",     ring: "border-rose-500/20"   },
-  { icon: Bell,          label: "Parent Alerts",       desc: "Broadcast announcements and one-on-one messages to keep every parent always informed.",   color: "bg-purple-500/15 text-purple-400", ring: "border-purple-500/20" },
-  { icon: Bus,           label: "Transport Manager",   desc: "Manage bus routes, assign students to stops and send live departure notifications.",       color: "bg-cyan-500/15 text-cyan-400",     ring: "border-cyan-500/20"   },
-  { icon: Calendar,      label: "Smart Timetable",     desc: "Visual schedule builder with auto conflict detection and instant sharing to all roles.",   color: "bg-teal-500/15 text-teal-400",     ring: "border-teal-500/20"   },
+const MOCK_COURSES = [
+  { id: "1", title: "Acting And Drama",         category: "Arts",     rating: 4, reviews: 48,  img: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=500&q=80", tag: "49 Students"  },
+  { id: "2", title: "Art And Design",           category: "Design",   rating: 4, reviews: 31,  img: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=500&q=80", tag: "62 Students"  },
+  { id: "3", title: "Biology And Conservation", category: "Science",  rating: 5, reviews: 55,  img: "https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=500&q=80", tag: "37 Students"  },
+  { id: "4", title: "Business Management",      category: "Business", rating: 4, reviews: 72,  img: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=500&q=80", tag: "89 Students"  },
+  { id: "5", title: "Computer Science",         category: "Tech",     rating: 5, reviews: 110, img: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=500&q=80", tag: "120 Students" },
+  { id: "6", title: "Mathematics",              category: "Science",  rating: 4, reviews: 64,  img: "https://images.unsplash.com/photo-1509228468518-180dd4864904?w=500&q=80", tag: "75 Students"  },
 ];
 
-const GALLERY_TABS = [
-  { label: "Campus",     emoji: "🏫", items: [{ e:"🏛️",n:"Main Building"},{e:"🔬",n:"Science Lab"},{e:"📖",n:"Library"},{e:"🎭",n:"Auditorium"}],      g:"from-violet-600/40 to-indigo-700/50"  },
-  { label: "Events",     emoji: "🎉", items: [{ e:"🎊",n:"Annual Day"},{e:"🏆",n:"Sports Day"},{e:"🎨",n:"Cultural Fest"},{e:"🎓",n:"Graduation"}],   g:"from-rose-600/40 to-pink-700/50"      },
-  { label: "Activities", emoji: "🎨", items: [{ e:"🖌️",n:"Art & Craft"},{e:"🎵",n:"Music Room"},{e:"🎬",n:"Drama Club"},{e:"🤖",n:"Robotics"}],    g:"from-amber-600/40 to-orange-700/50"   },
-  { label: "Sports",     emoji: "⚽", items: [{ e:"⚽",n:"Football"},{e:"🏏",n:"Cricket"},{e:"🏸",n:"Badminton"},{e:"🏊",n:"Swimming"}],           g:"from-emerald-600/40 to-teal-700/50"   },
+const ABOUT_ITEMS = [
+  { icon: BookOpen, title: "Education Services",  desc: "Comprehensive academic programs covering sciences, humanities, commerce and vocational streams, aligned with modern curriculum standards." },
+  { icon: Users,    title: "International Hub",   desc: "Exchange programs, global certifications and partnerships with leading international schools to prepare students for a global future."    },
 ];
 
-/* ── Teacher quote pool (rotates by index) ───────────────────────── */
+const FAQS = [
+  { q: "What grades / classes does your school offer?",
+    a: "We offer comprehensive education from Nursery through Class XII, following the CBSE curriculum with state-of-the-art facilities and qualified staff in all subjects." },
+  { q: "How do I apply for admission?",
+    a: "You can apply online through our student registration portal. Click 'Apply Now', fill in the required details and our admissions team will contact you within 48 hours." },
+  { q: "What scholarships are available?",
+    a: "We offer merit-based scholarships for academically outstanding students, sports scholarships for athletes, and need-based financial assistance for deserving families." },
+  { q: "How does the online parent portal work?",
+    a: "Parents receive a dedicated login to track attendance, view exam results, pay fees online and receive real-time notifications about their child's academic progress." },
+  { q: "What are the school timings?",
+    a: "School runs Monday to Saturday from 8:00 AM to 2:30 PM. Extracurricular activities continue till 5:00 PM. Administrative office hours are 8 AM to 5 PM." },
+];
+
+const BLOGS = [
+  { id: 1, cat: "Admissions", date: "Mar 15, 2025", title: "Applications Open for Academic Year 2025-26 — Apply Now",     desc: "Secure your child's future with world-class education. Online applications are open for Nursery through Class XII.",   img: "https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=600&q=80" },
+  { id: 2, cat: "Events",     date: "Feb 28, 2025", title: "Annual Sports Day 2025: Highlights, Champions & Memories",    desc: "Our biggest sports event of the year was a huge success! Students showcased incredible talent and sportsmanship.",     img: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=600&q=80" },
+  { id: 3, cat: "Academic",   date: "Jan 20, 2025", title: "Board Exam Results: Our Students Achieve Outstanding Scores", desc: "We are proud to announce that 98% of Class XII students passed with distinction in the latest board examinations.",    img: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=600&q=80" },
+];
+
 const TEACHER_QUOTES = [
-  "Attendance and results now take minutes. The dashboard is intuitive and genuinely saves me hours every week.",
-  "Managing class schedules, assignments and marks is so much easier now. I can focus entirely on teaching.",
+  "Attendance and results now take minutes. The dashboard is intuitive and saves me hours every week.",
+  "Managing class schedules, assignments and marks is so much easier. I can focus entirely on teaching.",
   "The timetable builder is a game-changer. No more conflicts, and students get instant updates.",
-  "Digital attendance with parent alerts has made communication effortless. Parents always stay informed.",
-  "Uploading results and tracking student performance is seamless. This platform has transformed my workflow.",
-  "From assignments to exam schedules — everything is digital. I spend more time teaching, less on paperwork.",
-  "The teacher portal gives me everything I need in one place. It's the most efficient system I've used.",
-  "Real-time notifications and result uploads keep students motivated. The platform is truly teacher-friendly.",
-  "Marking attendance section-wise by class is so fast now. I complete it in under two minutes every day.",
-  "I can view all my classes, sections and student records at a glance. Outstanding system!",
+  "Digital attendance with parent alerts has made communication effortless. Parents stay informed.",
+  "Uploading results and tracking student performance is seamless. This platform transformed my workflow.",
+  "From assignments to exam schedules — everything is digital. I spend more time teaching.",
+  "The teacher portal gives me everything I need in one place. The most efficient system I've used.",
+  "Real-time notifications and result uploads keep students motivated. Truly teacher-friendly.",
 ];
 
 const GRAD_POOL = [
-  "from-blue-500 to-cyan-500",
-  "from-violet-500 to-indigo-500",
-  "from-teal-500 to-emerald-500",
-  "from-rose-500 to-pink-500",
-  "from-amber-500 to-orange-500",
-  "from-purple-500 to-violet-500",
-  "from-indigo-500 to-blue-500",
-  "from-emerald-500 to-teal-500",
-  "from-cyan-500 to-blue-500",
-  "from-pink-500 to-rose-500",
+  "from-blue-400 to-cyan-500",
+  "from-violet-400 to-indigo-500",
+  "from-teal-400 to-emerald-500",
+  "from-rose-400 to-pink-500",
+  "from-amber-400 to-orange-500",
+  "from-purple-400 to-violet-500",
+  "from-indigo-400 to-blue-500",
+  "from-emerald-400 to-teal-500",
 ];
 
-/* ═══════════════════════════════════════════════════════════════════ */
+const TESTIMONIALS = [
+  { name: "Riya Sharma",  role: "Class XII Student", text: "Growth School has completely transformed how I track my studies. Real-time results and attendance make everything so transparent."    },
+  { name: "Arjun Mehta",  role: "Class X Student",   text: "The exam schedule and result upload feature is incredible. I always know where I stand academically."                            },
+  { name: "Priya Patel",  role: "Parent",             text: "Being able to track my child's attendance and fees online gives me complete peace of mind. Outstanding platform!"               },
+  { name: "Rahul Gupta",  role: "Class XI Student",   text: "Timetable updates and assignment notifications help me stay on top of everything without missing a beat."                       },
+  { name: "Sunita Joshi", role: "Parent",             text: "The parent portal is easy to use and I love receiving instant alerts about my daughter's school activities."                    },
+  { name: "Aditya Kumar", role: "Class XII Student",  text: "Checking my results and downloading mark sheets online is so convenient. Growth School is truly student-friendly."                  },
+];
+
+/* ══════════════════════════════════════════════════════════ */
 export default function Landing() {
   const { isAuthenticated, dashboardPath } = useAuth();
-  const [dropOpen,     setDropOpen]     = useState(false);
-  const [mobileOpen,   setMobileOpen]   = useState(false);
-  const [scrolled,     setScrolled]     = useState(false);
-  const [statsOn,      setStatsOn]      = useState(false);
-  const [galleryTab,   setGalleryTab]   = useState(0);
-  const [teachers,     setTeachers]     = useState([]);  // dynamic from DB
+  const { theme, toggleTheme } = useTheme();
+  const [dropOpen,        setDropOpen]        = useState(false);
+  const [mobileOpen,      setMobileOpen]      = useState(false);
+  const [scrolled,        setScrolled]        = useState(false);
+  const [heroSlide,       setHeroSlide]       = useState(0);
+  const [statsOn,         setStatsOn]         = useState(false);
+  const [openFaq,         setOpenFaq]         = useState(null);
+  const [teachers,        setTeachers]        = useState([]);
   const [teachersLoading, setTeachersLoading] = useState(true);
+
   const dropRef  = useRef(null);
   const statsRef = useRef(null);
 
-  /* fetch public teacher list for testimonials */
   useEffect(() => {
-    fetchPublicTeachers().then((data) => {
-      setTeachers(data);
-      setTeachersLoading(false);
-    });
+    fetchPublicTeachers().then(d => { setTeachers(d); setTeachersLoading(false); });
   }, []);
 
   useEffect(() => {
@@ -130,7 +196,7 @@ export default function Landing() {
   }, []);
 
   useEffect(() => {
-    const h = (e) => { if (dropRef.current && !dropRef.current.contains(e.target)) setDropOpen(false); };
+    const h = e => { if (dropRef.current && !dropRef.current.contains(e.target)) setDropOpen(false); };
     document.addEventListener("mousedown", h);
     return () => document.removeEventListener("mousedown", h);
   }, []);
@@ -138,98 +204,126 @@ export default function Landing() {
   useEffect(() => {
     const el = statsRef.current;
     if (!el) return;
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setStatsOn(true); obs.disconnect(); } }, { threshold: 0.3 });
+    const obs = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { setStatsOn(true); obs.disconnect(); }
+    }, { threshold: 0.3 });
     obs.observe(el);
     return () => obs.disconnect();
   }, []);
 
+  useEffect(() => {
+    const t = setInterval(() => setHeroSlide(s => (s + 1) % HERO_SLIDES.length), 5500);
+    return () => clearInterval(t);
+  }, []);
+
   if (isAuthenticated) return <Navigate to={dashboardPath} replace />;
 
+  const slide = HERO_SLIDES[heroSlide];
+
   return (
-    <div className="min-h-screen overflow-x-hidden" style={{ background: "#06071a" }}>
+    <div
+      className="min-h-screen overflow-x-hidden bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100"
+      style={{ fontFamily: "Inter, system-ui, sans-serif" }}
+    >
 
-      {/* ═══════════════════════════ NAVBAR ══════════════════════════ */}
-      <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled ? "shadow-2xl shadow-black/40 border-b border-white/8" : ""
-      }`}
-        style={scrolled ? { background: "rgba(6,7,26,0.96)", backdropFilter: "blur(24px)" } : {}}>
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-10">
+      {/* ══ NAVBAR ════════════════════════════════════════════════ */}
+      <header className={`sticky top-0 z-50 bg-white dark:bg-gray-900 transition-all duration-300 ${
+        scrolled ? "shadow-md dark:shadow-gray-900/80" : "border-b border-gray-100 dark:border-gray-800"
+      }`}>
+        <div className="mx-auto max-w-7xl px-5 lg:px-10 flex items-center justify-between h-16 lg:h-[72px]">
 
-          {/* logo */}
-          <a href="#home" className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-2xl flex items-center justify-center flex-shrink-0"
-              style={{ background: "linear-gradient(135deg,#7c3aed,#4338ca)" }}>
-              <GraduationCap size={20} className="text-white" />
+          {/* Logo */}
+          <a href="#home" className="flex items-center gap-2.5 flex-shrink-0">
+            <div className="h-10 w-10 rounded-xl bg-blue-700 flex items-center justify-center">
+              <GraduationCap size={22} className="text-white" />
             </div>
             <div className="leading-none">
-              <p className="font-black text-white text-[15px] tracking-tight">EduAdmin</p>
-              <p className="text-[10px] text-gray-500 mt-0.5">School Management System</p>
+              <p className="font-black text-blue-800 dark:text-blue-400 text-[17px] tracking-tight">Growth School</p>
+              <p className="text-[9px] text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-0.5">School Management</p>
             </div>
           </a>
 
-          {/* desktop nav */}
-          <nav className="hidden lg:flex items-center gap-1">
+          {/* Desktop nav */}
+          <nav className="hidden lg:flex items-center gap-0.5">
             {NAV_LINKS.map(({ label, href }) => (
-              <a key={href} href={href}
-                className="px-4 py-2 rounded-xl text-[13px] font-semibold text-gray-400 hover:text-white hover:bg-white/6 transition-all">
+              <a
+                key={href}
+                href={href}
+                className="px-3.5 py-2 rounded-lg text-[13px] font-bold text-gray-600 dark:text-white hover:text-blue-700 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-all"
+              >
                 {label}
               </a>
             ))}
           </nav>
 
-          {/* right */}
-          <div className="flex items-center gap-3">
-            {/* sign-in dropdown */}
+          {/* Right */}
+          <div className="flex items-center gap-2.5">
+            {/* Sign-in dropdown */}
             <div className="relative hidden sm:block" ref={dropRef}>
               <button onClick={() => setDropOpen(o => !o)}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-[13px] font-bold text-white transition-all hover:opacity-90"
-                style={{ background: "linear-gradient(135deg,#7c3aed,#4338ca)", boxShadow: "0 0 20px rgba(124,58,237,.3)" }}>
+                className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-[13px] font-semibold text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all">
                 Sign In
                 <ChevronDown size={13} className={`transition-transform ${dropOpen ? "rotate-180" : ""}`} />
               </button>
 
               {dropOpen && (
-                <div className="absolute right-0 mt-3 w-52 rounded-2xl overflow-hidden border border-white/10"
-                  style={{ background: "rgba(10,8,35,.98)", backdropFilter: "blur(20px)", boxShadow: "0 25px 60px rgba(0,0,0,.7)" }}>
-                  <p className="px-5 pt-4 pb-2 text-[10px] font-black tracking-[.18em] uppercase text-gray-500">Select Portal</p>
+                <div className="absolute right-0 mt-2 w-52 rounded-xl overflow-hidden border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-2xl z-50">
+                  <p className="px-4 pt-3.5 pb-1.5 text-[10px] font-black tracking-[.18em] uppercase text-gray-400 dark:text-gray-500">Select Portal</p>
                   {SIGN_IN_PORTALS.map(({ label, icon: Icon, to, color, bg }) => (
                     <Link key={label} to={to} onClick={() => setDropOpen(false)}
-                      className={`flex items-center gap-3 px-5 py-3 text-[13px] font-semibold text-gray-300 hover:text-white transition ${bg}`}>
-                      <Icon size={15} className={color} />{label} Login
+                      className={`flex items-center gap-3 px-4 py-2.5 text-[13px] font-semibold text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white transition-colors ${bg}`}>
+                      <Icon size={14} className={color} />{label} Login
                     </Link>
                   ))}
-                  <div className="mx-4 my-3 h-px bg-white/8" />
+                  <div className="mx-4 my-2 h-px bg-gray-100 dark:bg-gray-700" />
                   <Link to="/register?role=student" onClick={() => setDropOpen(false)}
-                    className="flex items-center gap-2 px-5 pb-4 text-[12px] font-semibold text-violet-400 hover:text-violet-300 transition">
+                    className="flex items-center gap-1.5 px-4 pb-3.5 text-[12px] font-semibold text-blue-600 hover:text-blue-700 transition">
                     New Admission <ArrowRight size={11} />
                   </Link>
                 </div>
               )}
             </div>
 
-            {/* mobile toggle */}
+            {/* Theme toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="h-10 w-10 rounded-lg border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all"
+              title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            >
+              {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+            </button>
+
+            <Link to="/register?role=student"
+              className="hidden sm:flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-[13px] font-bold text-white bg-amber-500 hover:bg-amber-600 transition-all shadow-sm">
+              Get Started
+            </Link>
+
+            {/* Mobile menu toggle */}
             <button onClick={() => setMobileOpen(o => !o)}
-              className="lg:hidden h-10 w-10 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center">
-              {mobileOpen ? <X size={17} className="text-gray-300" /> : <Menu size={17} className="text-gray-300" />}
+              className="lg:hidden h-10 w-10 rounded-lg border border-gray-200 dark:border-gray-700 flex items-center justify-center">
+              {mobileOpen
+                ? <X    size={17} className="text-gray-600 dark:text-gray-300" />
+                : <Menu size={17} className="text-gray-600 dark:text-gray-300" />}
             </button>
           </div>
         </div>
 
-        {/* mobile menu */}
+        {/* Mobile menu */}
         {mobileOpen && (
-          <div className="lg:hidden px-5 pb-5 border-t border-white/8" style={{ background: "rgba(6,7,26,.98)" }}>
+          <div className="lg:hidden bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 px-5 pb-5">
             <div className="pt-3 flex flex-col gap-0.5 mb-3">
               {NAV_LINKS.map(({ label, href }) => (
                 <a key={href} href={href} onClick={() => setMobileOpen(false)}
-                  className="px-4 py-3 rounded-xl text-sm text-gray-400 hover:text-white hover:bg-white/5 transition">
+                  className="px-4 py-3 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-blue-700 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition">
                   {label}
                 </a>
               ))}
             </div>
-            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-white/8">
+            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-gray-100 dark:border-gray-800">
               {SIGN_IN_PORTALS.map(({ label, icon: Icon, to, color }) => (
                 <Link key={label} to={to} onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-2 px-4 py-3 rounded-xl bg-white/5 border border-white/8 text-sm font-semibold text-gray-300 hover:bg-white/10 transition">
+                  className="flex items-center gap-2 px-4 py-3 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
                   <Icon size={14} className={color} />{label}
                 </Link>
               ))}
@@ -238,635 +332,560 @@ export default function Landing() {
         )}
       </header>
 
-      {/* ═══════════════════════════ HERO ════════════════════════════ */}
-      <section id="home" className="relative pt-28 pb-0 lg:pt-32 overflow-hidden min-h-screen flex items-center">
+      {/* ══ HERO ══════════════════════════════════════════════════ */}
+      <section id="home" className="relative h-[540px] lg:h-[650px] overflow-hidden">
+        <div className="absolute inset-0 transition-all duration-1000"
+          style={{ backgroundImage: `url(${slide.img})`, backgroundSize: "cover", backgroundPosition: "center" }} />
+        <div className="absolute inset-0 bg-blue-900/72" />
+        <div className="absolute inset-0 opacity-[.04]"
+          style={{ backgroundImage: "linear-gradient(rgba(255,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px)", backgroundSize: "48px 48px" }} />
 
-        {/* background */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute inset-0"
-            style={{ background: "radial-gradient(ellipse 90% 70% at 60% 40%, rgba(109,40,217,.18) 0%, transparent 65%)" }} />
-          <div className="absolute top-0 left-0 right-0 h-full opacity-[.035]"
-            style={{ backgroundImage: "linear-gradient(rgba(255,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px)", backgroundSize: "60px 60px" }} />
-          <div className="absolute bottom-0 left-0 right-0 h-48 pointer-events-none"
-            style={{ background: "linear-gradient(to bottom,transparent,#06071a)" }} />
-        </div>
-
-        <div className="relative z-10 mx-auto max-w-7xl px-5 lg:px-10 w-full">
-          <div className="grid lg:grid-cols-2 gap-10 lg:gap-6 items-center">
-
-            {/* ── LEFT: text ── */}
-            <div className="lg:pr-8">
-              {/* badge */}
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-8 text-[12px] font-bold"
-                style={{ background: "rgba(124,58,237,.15)", border: "1px solid rgba(124,58,237,.3)", color: "#c4b5fd" }}>
-                <Zap size={11} className="text-violet-400" />
-                Trusted by 500+ Schools Across India
-              </div>
-
-              <h1 className="text-5xl sm:text-6xl lg:text-[68px] font-black leading-[1.04] tracking-tight">
-                <span className="text-white">Learning</span><br />
-                <span className="text-white">is now</span>{" "}
-                <span style={{ background: "linear-gradient(135deg,#a78bfa,#60a5fa)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-                  smarter
-                </span><br />
-                <span className="text-white">with </span>
-                <span style={{ background: "linear-gradient(135deg,#a78bfa,#34d399)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-                  EduAdmin
-                </span>
-              </h1>
-
-              <p className="mt-6 text-[17px] text-gray-400 leading-relaxed max-w-[480px]">
-                We connect <span className="text-gray-200 font-semibold">students, teachers, parents</span> and{" "}
-                <span className="text-gray-200 font-semibold">administrators</span> in one seamless platform — making every school run smarter, faster and more transparently.
-              </p>
-
-              {/* checklist */}
-              <div className="mt-7 flex flex-col gap-2.5">
-                {["Smart attendance & real-time parent alerts", "Online fee payments & automated receipts", "Exam scheduling, grading & instant results"].map(t => (
-                  <div key={t} className="flex items-center gap-3 text-[14px] text-gray-400">
-                    <CheckCircle2 size={16} className="text-violet-400 shrink-0" />
-                    {t}
-                  </div>
-                ))}
-              </div>
-
-              {/* CTAs */}
-              <div className="mt-10 flex flex-wrap gap-4">
-                <a href="#portals"
-                  className="flex items-center gap-2 px-7 py-3.5 rounded-2xl text-[14px] font-bold text-white transition hover:scale-[1.03] hover:opacity-95"
-                  style={{ background: "linear-gradient(135deg,#7c3aed,#4338ca)", boxShadow: "0 0 32px rgba(124,58,237,.45)" }}>
-                  Get Started <ArrowRight size={15} />
-                </a>
-                <a href="#about"
-                  className="flex items-center gap-2 px-7 py-3.5 rounded-2xl text-[14px] font-bold text-gray-300 hover:text-white transition hover:bg-white/8"
-                  style={{ border: "1px solid rgba(255,255,255,.12)" }}>
-                  <PlayCircle size={16} className="text-violet-400" />
-                  Learn More
-                </a>
-              </div>
-
-              {/* trust badges */}
-              <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">
-                <div className="flex -space-x-2">
-                  {["from-violet-500 to-indigo-500","from-blue-500 to-cyan-500","from-emerald-500 to-teal-500","from-amber-500 to-orange-500"].map((g,i) => (
-                    <div key={i} className={`h-9 w-9 rounded-full border-2 border-[#06071a] bg-gradient-to-br ${g} flex items-center justify-center text-[10px] font-black text-white`}>
-                      {["A","T","S","P"][i]}
-                    </div>
-                  ))}
-                </div>
-                <div>
-                  <div className="flex gap-0.5">{[1,2,3,4,5].map(i=><Star key={i} size={13} className="fill-amber-400 text-amber-400"/>)}</div>
-                  <p className="text-[12px] text-gray-500 mt-0.5">Rated 5/5 by 2,400+ users</p>
-                </div>
-                <div className="h-8 w-px bg-white/10 hidden sm:block" />
-                <div>
-                  <p className="text-[20px] font-black text-white">5000+</p>
-                  <p className="text-[11px] text-gray-500">Active Students</p>
-                </div>
-              </div>
+        <div className="relative z-10 mx-auto max-w-7xl px-5 lg:px-10 h-full flex items-center">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 mb-5">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
+              <span className="text-[12px] font-semibold text-white">{slide.badge}</span>
             </div>
-
-            {/* ── RIGHT: Illustrated visual ── */}
-            <div className="relative flex justify-center lg:justify-end">
-
-              {/* glow blob */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full blur-3xl pointer-events-none"
-                style={{ background: "rgba(124,58,237,.2)" }} />
-
-              {/* main card */}
-              <div className="relative w-full max-w-[460px]">
-
-                {/* central illustration circle */}
-                <div className="relative mx-auto w-72 h-72 sm:w-80 sm:h-80 lg:w-96 lg:h-96">
-                  {/* outer ring */}
-                  <div className="absolute inset-0 rounded-full border-2 border-dashed border-violet-500/20 animate-spin" style={{ animationDuration: "20s" }} />
-                  {/* inner circle bg */}
-                  <div className="absolute inset-4 rounded-full"
-                    style={{ background: "linear-gradient(135deg,rgba(124,58,237,.25),rgba(67,56,202,.2))", border: "1px solid rgba(124,58,237,.2)", backdropFilter: "blur(10px)" }} />
-
-                  {/* student silhouette illustration (CSS) */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-end pb-6">
-                    {/* head */}
-                    <div className="relative">
-                      <div className="h-16 w-16 rounded-full bg-gradient-to-br from-amber-300 to-orange-400 flex items-center justify-center text-2xl shadow-lg">
-                        👨‍🎓
-                      </div>
-                      {/* glow */}
-                      <div className="absolute inset-0 rounded-full blur-md opacity-50"
-                        style={{ background: "rgba(245,158,11,.4)" }} />
-                    </div>
-                    {/* body */}
-                    <div className="mt-2 w-28 h-36 rounded-t-3xl bg-gradient-to-br from-violet-600/60 to-indigo-600/50 flex flex-col items-center pt-4 gap-2 border-t border-x border-violet-400/20">
-                      <GraduationCap size={20} className="text-violet-300" />
-                      <p className="text-[10px] font-bold text-violet-200 text-center px-2">EduAdmin<br/>Student</p>
-                      <div className="flex gap-1 mt-1">
-                        {[1,2,3].map(i => <div key={i} className="h-1.5 w-1.5 rounded-full bg-violet-400/60" />)}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* ─ floating badge: top-left ─ */}
-                <div className="absolute -top-4 -left-2 sm:-left-8 rounded-2xl px-4 py-3 flex items-center gap-3 min-w-[150px]"
-                  style={{ background: "rgba(10,8,35,.9)", border: "1px solid rgba(255,255,255,.12)", backdropFilter: "blur(16px)", boxShadow: "0 8px 32px rgba(0,0,0,.4)" }}>
-                  <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-500 flex items-center justify-center shrink-0">
-                    <Users size={18} className="text-white" />
-                  </div>
-                  <div>
-                    <p className="text-xl font-black text-white">5,000+</p>
-                    <p className="text-[10px] text-gray-400">Students Enrolled</p>
-                  </div>
-                </div>
-
-                {/* ─ floating badge: top-right ─ */}
-                <div className="absolute -top-2 -right-2 sm:-right-8 rounded-2xl px-4 py-3 flex items-center gap-3"
-                  style={{ background: "rgba(10,8,35,.9)", border: "1px solid rgba(255,255,255,.12)", backdropFilter: "blur(16px)", boxShadow: "0 8px 32px rgba(0,0,0,.4)" }}>
-                  <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shrink-0">
-                    <Trophy size={18} className="text-white" />
-                  </div>
-                  <div>
-                    <p className="text-xl font-black text-white">98%</p>
-                    <p className="text-[10px] text-gray-400">Satisfaction</p>
-                  </div>
-                </div>
-
-                {/* ─ floating badge: bottom-left ─ */}
-                <div className="absolute -bottom-4 -left-2 sm:-left-8 rounded-2xl px-4 py-3"
-                  style={{ background: "rgba(10,8,35,.9)", border: "1px solid rgba(255,255,255,.12)", backdropFilter: "blur(16px)", boxShadow: "0 8px 32px rgba(0,0,0,.4)" }}>
-                  <p className="text-[10px] text-gray-500 mb-1.5 font-semibold">Today's Attendance</p>
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 h-2 rounded-full bg-white/8 overflow-hidden">
-                      <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" style={{ width: "94%" }} />
-                    </div>
-                    <span className="text-[12px] font-black text-white">94%</span>
-                  </div>
-                </div>
-
-                {/* ─ floating badge: bottom-right ─ */}
-                <div className="absolute -bottom-2 -right-2 sm:-right-8 rounded-2xl px-4 py-3 flex items-center gap-3"
-                  style={{ background: "rgba(10,8,35,.9)", border: "1px solid rgba(255,255,255,.12)", backdropFilter: "blur(16px)", boxShadow: "0 8px 32px rgba(0,0,0,.4)" }}>
-                  <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center shrink-0">
-                    <School size={18} className="text-white" />
-                  </div>
-                  <div>
-                    <p className="text-xl font-black text-white">300+</p>
-                    <p className="text-[10px] text-gray-400">Expert Teachers</p>
-                  </div>
-                </div>
-
-                {/* ─ orbiting dots ─ */}
-                {[
-                  { top: "10%",  left: "-5%",  size: "h-3 w-3", g: "from-violet-500 to-indigo-500" },
-                  { top: "50%",  right: "-8%", size: "h-2.5 w-2.5", g: "from-emerald-500 to-teal-500" },
-                  { bottom:"15%",left: "5%",   size: "h-2 w-2", g: "from-amber-500 to-orange-500" },
-                ].map((d, i) => (
-                  <div key={i} className={`absolute ${d.size} rounded-full bg-gradient-to-br ${d.g} animate-pulse`}
-                    style={{ top: d.top, left: d.left, right: d.right, bottom: d.bottom, animationDelay: `${i * .7}s` }} />
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════ STATS ═══════════════════════════ */}
-      <section ref={statsRef} className="py-16 relative">
-        <div className="absolute inset-0 pointer-events-none border-y border-white/6"
-          style={{ background: "rgba(255,255,255,.015)" }} />
-        <div className="relative mx-auto max-w-5xl px-5 lg:px-10 grid grid-cols-2 md:grid-cols-4 gap-8">
-          {STATS.map(({ val, suf, label, icon: Icon, g }) => {
-            const count = useCountUp(val, 2000, statsOn);
-            return (
-              <div key={label} className="flex flex-col items-center gap-4 text-center">
-                <div className={`h-14 w-14 rounded-2xl bg-gradient-to-br ${g} flex items-center justify-center shadow-lg`}>
-                  <Icon size={24} className="text-white" />
-                </div>
-                <div>
-                  <p className="text-4xl font-black text-white">{count.toLocaleString()}{suf}</p>
-                  <p className="text-[13px] text-gray-500 mt-1">{label}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ═══════════════════════════ ABOUT ═══════════════════════════ */}
-      <section id="about" className="py-28 relative overflow-hidden">
-        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full blur-3xl pointer-events-none"
-          style={{ background: "rgba(79,70,229,.07)" }} />
-        <div className="mx-auto max-w-7xl px-5 lg:px-10">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-
-            {/* left: visual */}
-            <div className="relative">
-              <div className="absolute inset-0 rounded-3xl blur-2xl"
-                style={{ background: "linear-gradient(135deg,rgba(124,58,237,.15),rgba(79,70,229,.1))", transform: "scale(.9)" }} />
-              <div className="relative rounded-3xl overflow-hidden border border-white/8"
-                style={{ background: "rgba(10,8,35,.8)", backdropFilter: "blur(20px)" }}>
-                <div className="p-8">
-                  {/* school illustration */}
-                  <div className="flex items-center justify-center py-8">
-                    <div className="relative">
-                      {/* building */}
-                      <div className="text-center">
-                        <div className="text-8xl mb-2">🏫</div>
-                        <p className="text-sm font-bold text-gray-300">EduAdmin School</p>
-                        <p className="text-xs text-gray-500 mt-1">Est. 1995 · CBSE Affiliated</p>
-                      </div>
-                      {/* floating cards around */}
-                      <div className="absolute -top-6 -right-16 rounded-xl px-3 py-2 text-center"
-                        style={{ background: "rgba(124,58,237,.2)", border: "1px solid rgba(124,58,237,.3)" }}>
-                        <p className="text-lg font-black text-white">12</p>
-                        <p className="text-[9px] text-gray-400">State Titles</p>
-                      </div>
-                      <div className="absolute -bottom-4 -left-16 rounded-xl px-3 py-2 text-center"
-                        style={{ background: "rgba(16,185,129,.15)", border: "1px solid rgba(16,185,129,.25)" }}>
-                        <p className="text-lg font-black text-white">5K+</p>
-                        <p className="text-[9px] text-gray-400">Alumni</p>
-                      </div>
-                    </div>
-                  </div>
-                  {/* stats row */}
-                  <div className="grid grid-cols-3 gap-3 mt-4">
-                    {[
-                      { v:"98%",  l:"Pass Rate",    g:"from-violet-600/20 to-indigo-600/20", b:"border-violet-500/20" },
-                      { v:"150+", l:"Scholarships", g:"from-emerald-600/20 to-teal-600/20",  b:"border-emerald-500/20"},
-                      { v:"28yrs",l:"Experience",   g:"from-amber-600/20 to-orange-600/20",  b:"border-amber-500/20"  },
-                    ].map(({ v, l, g, b }) => (
-                      <div key={l} className={`rounded-2xl border bg-gradient-to-br ${g} ${b} p-4 text-center`}>
-                        <p className="text-xl font-black text-white">{v}</p>
-                        <p className="text-[10px] text-gray-400 mt-0.5">{l}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* right: text */}
-            <div>
-              <span className="text-[11px] font-black tracking-[.2em] uppercase text-violet-400">About Our School</span>
-              <h2 className="mt-4 text-4xl lg:text-5xl font-black text-white leading-tight">
-                Building Tomorrow's<br />
-                <span style={{ background: "linear-gradient(135deg,#a78bfa,#67e8f9)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-                  Leaders Since 1995
-                </span>
-              </h2>
-              <p className="mt-6 text-[16px] text-gray-400 leading-relaxed">
-                Nearly three decades of academic excellence. We blend time-tested values with cutting-edge technology to create an environment where every student thrives.
-              </p>
-              <p className="mt-4 text-[15px] text-gray-500 leading-relaxed">
-                Our dedicated faculty, state-of-the-art infrastructure and a strong parent-alumni network ensure students are prepared not just for exams — but for life beyond them.
-              </p>
-
-              <div className="mt-8 flex flex-col gap-3">
-                {["CBSE Affiliated & ISO Certified","Smart Classrooms with Digital Boards","24/7 Digital Library Access","AI-Powered Academic Analytics"].map(t => (
-                  <div key={t} className="flex items-center gap-3">
-                    <div className="h-6 w-6 rounded-lg bg-violet-500/15 flex items-center justify-center shrink-0">
-                      <CheckCircle2 size={14} className="text-violet-400" />
-                    </div>
-                    <span className="text-[14px] text-gray-300">{t}</span>
-                  </div>
-                ))}
-              </div>
-
-              <a href="#features"
-                className="mt-10 inline-flex items-center gap-2 px-6 py-3 rounded-xl text-[13px] font-bold text-white transition hover:opacity-90"
-                style={{ background: "linear-gradient(135deg,#7c3aed,#4338ca)", boxShadow: "0 0 20px rgba(124,58,237,.35)" }}>
-                Explore All Features <ArrowRight size={14} />
+            <h1 className="text-4xl sm:text-5xl lg:text-[62px] font-black text-white leading-[1.08] tracking-tight">
+              {slide.headline}<br />
+              <span className="text-amber-400">{slide.highlight}</span>
+            </h1>
+            <p className="mt-5 text-blue-100 text-[15px] lg:text-[16px] leading-relaxed max-w-lg">{slide.sub}</p>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <a href="#courses"
+                className="flex items-center gap-2 px-7 py-3.5 rounded-full text-[14px] font-bold text-white bg-blue-600 hover:bg-blue-500 transition-all shadow-lg shadow-blue-900/40">
+                Explore Courses <ArrowRight size={15} />
+              </a>
+              <a href="#about"
+                className="flex items-center gap-2 px-7 py-3.5 rounded-full text-[14px] font-bold text-white border-2 border-white/30 hover:bg-white/10 transition-all">
+                <PlayCircle size={16} className="text-amber-400" /> Learn More
               </a>
             </div>
           </div>
         </div>
-      </section>
 
-      {/* ═══════════════════════════ FEATURES ════════════════════════ */}
-      <section id="features" className="py-28 relative overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none border-y border-white/6"
-          style={{ background: "rgba(255,255,255,.015)" }} />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] rounded-full blur-3xl pointer-events-none"
-          style={{ background: "rgba(79,70,229,.06)" }} />
-        <div className="relative mx-auto max-w-7xl px-5 lg:px-10">
-          <div className="text-center mb-16">
-            <span className="text-[11px] font-black tracking-[.2em] uppercase text-violet-400">Platform Features</span>
-            <h2 className="mt-4 text-4xl lg:text-5xl font-black text-white">Everything Your School Needs</h2>
-            <p className="mt-4 text-gray-500 text-[15px] max-w-xl mx-auto">
-              Our all-in-one ERP covers every aspect of school management, keeping all stakeholders seamlessly connected.
-            </p>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {FEATURES.map(({ icon: Icon, label, desc, color, ring }) => (
-              <div key={label}
-                className={`group rounded-3xl border ${ring} p-7 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl cursor-default`}
-                style={{ background: "rgba(10,8,35,.7)", backdropFilter: "blur(12px)" }}>
-                <div className={`h-13 w-13 rounded-2xl flex items-center justify-center mb-5 h-12 w-12 ${color}`}>
-                  <Icon size={22} />
-                </div>
-                <h3 className="text-[15px] font-bold text-white mb-2">{label}</h3>
-                <p className="text-[13px] text-gray-400 leading-relaxed">{desc}</p>
-              </div>
-            ))}
-          </div>
+        <button onClick={() => setHeroSlide(s => (s - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
+          className="absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-white transition z-10">
+          <ChevronLeft size={20} />
+        </button>
+        <button onClick={() => setHeroSlide(s => (s + 1) % HERO_SLIDES.length)}
+          className="absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-white transition z-10">
+          <ChevronRight size={20} />
+        </button>
+        <div className="absolute bottom-7 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+          {HERO_SLIDES.map((_, i) => (
+            <button key={i} onClick={() => setHeroSlide(i)}
+              className={`h-2 rounded-full transition-all duration-300 ${i === heroSlide ? "w-8 bg-amber-400" : "w-2 bg-white/30"}`} />
+          ))}
         </div>
       </section>
 
-      {/* ═══════════════════════════ GALLERY ═════════════════════════ */}
-      <section id="gallery" className="py-28 relative overflow-hidden">
-        <div className="absolute inset-0 border-y border-white/6 pointer-events-none"
-          style={{ background: "rgba(255,255,255,.015)" }} />
-        <div className="relative mx-auto max-w-7xl px-5 lg:px-10">
-          <div className="text-center mb-12">
-            <span className="text-[11px] font-black tracking-[.2em] uppercase text-violet-400">School Gallery</span>
-            <h2 className="mt-4 text-4xl lg:text-5xl font-black text-white">Life at EduAdmin School</h2>
-            <p className="mt-4 text-gray-500 text-[15px] max-w-xl mx-auto">
-              Explore our campus, events, activities and sports culture.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap justify-center gap-3 mb-10">
-            {GALLERY_TABS.map(({ label, emoji }, i) => (
-              <button key={label} onClick={() => setGalleryTab(i)}
-                className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-[13px] font-bold transition-all ${
-                  galleryTab === i ? "text-white scale-105" : "text-gray-500 hover:text-gray-300"
-                }`}
-                style={galleryTab === i
-                  ? { background: "linear-gradient(135deg,#7c3aed,#4338ca)", boxShadow: "0 0 20px rgba(124,58,237,.4)" }
-                  : { background: "rgba(255,255,255,.05)", border: "1px solid rgba(255,255,255,.08)" }}>
-                {emoji} {label}
-              </button>
-            ))}
-          </div>
-
-          {GALLERY_TABS.map(({ g, items }, gi) => (
-            <div key={gi} className={`grid grid-cols-2 lg:grid-cols-4 gap-4 ${galleryTab === gi ? "" : "hidden"}`}>
-              {items.map(({ e, n }) => (
-                <div key={n}
-                  className={`group aspect-square rounded-3xl bg-gradient-to-br ${g} border border-white/10 flex flex-col items-center justify-center gap-3 cursor-pointer hover:scale-105 transition-all duration-300 overflow-hidden relative`}>
-                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
-                  <span className="relative z-10 text-5xl drop-shadow-xl">{e}</span>
-                  <p className="relative z-10 text-[13px] font-bold text-white">{n}</p>
+      {/* ══ FEATURE CARDS ═════════════════════════════════════════ */}
+      <section className="py-14 bg-white dark:bg-gray-900">
+        <div className="mx-auto max-w-7xl px-5 lg:px-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {FEATURE_CARDS.map(({ num, icon: Icon, title, desc }) => (
+            <div key={num}
+              className="flex flex-col gap-4 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 hover:border-blue-200 dark:hover:border-blue-700 hover:shadow-lg transition-all duration-300 group bg-white dark:bg-gray-800">
+              <div className="flex items-center gap-3">
+                <span className="text-4xl font-black text-blue-100 dark:text-blue-900 group-hover:text-blue-200 transition select-none">{num}</span>
+                <div className="h-12 w-12 rounded-xl bg-blue-50 dark:bg-blue-900/30 border border-blue-100 dark:border-blue-800 flex items-center justify-center group-hover:bg-blue-100 dark:group-hover:bg-blue-900/50 transition">
+                  <Icon size={22} className="text-blue-700 dark:text-blue-400" />
                 </div>
-              ))}
+              </div>
+              <div>
+                <h3 className="font-bold text-gray-800 dark:text-gray-100 text-[15px] mb-2">{title}</h3>
+                <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed">{desc}</p>
+              </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* ═══════════════════════════ ADMISSIONS ══════════════════════ */}
-      <section id="admissions" className="py-20 px-5 lg:px-10">
-        <div className="mx-auto max-w-7xl">
-          <div className="grid lg:grid-cols-2 gap-10 items-center rounded-3xl overflow-hidden border border-white/8"
-            style={{ background: "rgba(10,8,35,.8)", backdropFilter: "blur(20px)" }}>
+      {/* ══ ABOUT ═════════════════════════════════════════════════ */}
+      <section id="about" className="py-20 bg-slate-50 dark:bg-gray-800">
+        <div className="mx-auto max-w-7xl px-5 lg:px-10">
+          <div className="grid lg:grid-cols-2 gap-14 items-center">
 
-            {/* left text */}
-            <div className="p-10 lg:p-14">
-              <span className="text-[11px] font-black tracking-[.2em] uppercase text-violet-400">Admissions Open</span>
-              <h2 className="mt-4 text-4xl lg:text-5xl font-black text-white leading-tight">
-                Ready to Join<br />
-                <span style={{ background: "linear-gradient(135deg,#a78bfa,#67e8f9)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-                  Our School?
-                </span>
-              </h2>
-              <p className="mt-5 text-[15px] text-gray-400 leading-relaxed">
-                Applications for 2025–26 are now open. Secure your child's future with world-class education, dedicated mentors and a nurturing community.
-              </p>
-              <div className="mt-7 flex flex-col gap-3">
-                {["Nursery to Class XII","Merit-based Scholarships","Online Application Process","Free Counselling Session"].map(t => (
-                  <div key={t} className="flex items-center gap-3">
-                    <div className="h-6 w-6 rounded-lg bg-emerald-500/15 flex items-center justify-center shrink-0">
-                      <CheckCircle2 size={14} className="text-emerald-400" />
-                    </div>
-                    <span className="text-[14px] text-gray-300">{t}</span>
+            <div className="relative">
+              <div className="aspect-[4/3] rounded-3xl overflow-hidden relative shadow-2xl">
+                <img
+                  src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=900&q=80"
+                  alt="Growth School Campus"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-blue-900/80 via-transparent to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 p-6">
+                  <p className="text-xl font-black text-white">Growth School</p>
+                  <p className="text-sm text-blue-200 mt-1 font-medium">Est. 1995 · CBSE Affiliated</p>
+                </div>
+                <div className="absolute top-5 right-5 rounded-2xl px-4 py-3 bg-white dark:bg-gray-700 shadow-lg text-center">
+                  <p className="text-xl font-black text-blue-700 dark:text-blue-400">12</p>
+                  <p className="text-[10px] text-gray-500 dark:text-gray-400 font-semibold">State Titles</p>
+                </div>
+                <div className="absolute bottom-20 left-5 rounded-2xl px-4 py-3 bg-white dark:bg-gray-700 shadow-lg text-center">
+                  <p className="text-xl font-black text-blue-700 dark:text-blue-400">5K+</p>
+                  <p className="text-[10px] text-gray-500 dark:text-gray-400 font-semibold">Alumni</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-3 mt-4">
+                {[
+                  { v: "98%",   l: "Pass Rate",    g: "from-blue-500 to-indigo-600"  },
+                  { v: "150+",  l: "Scholarships", g: "from-amber-500 to-orange-500" },
+                  { v: "28yrs", l: "Experience",   g: "from-teal-500 to-cyan-600"    },
+                ].map(({ v, l, g }) => (
+                  <div key={l} className={`rounded-2xl p-4 text-center text-white bg-gradient-to-br ${g} shadow-md`}>
+                    <p className="text-xl font-black">{v}</p>
+                    <p className="text-[11px] mt-0.5 font-semibold opacity-90">{l}</p>
                   </div>
                 ))}
               </div>
-              <div className="mt-10 flex flex-wrap gap-4">
-                <Link to="/register?role=student"
-                  className="flex items-center gap-2 px-7 py-3.5 rounded-2xl text-[14px] font-bold text-white transition hover:scale-[1.02]"
-                  style={{ background: "linear-gradient(135deg,#7c3aed,#4338ca)", boxShadow: "0 0 28px rgba(124,58,237,.4)" }}>
-                  Apply for Admission <ArrowRight size={15} />
-                </Link>
-                <a href="#contact"
-                  className="px-7 py-3.5 rounded-2xl text-[14px] font-bold text-gray-300 hover:text-white hover:bg-white/8 transition"
-                  style={{ border: "1px solid rgba(255,255,255,.12)" }}>
-                  Contact Us
-                </a>
-              </div>
             </div>
 
-            {/* right visual */}
-            <div className="relative hidden lg:flex items-center justify-center h-full min-h-[400px]"
-              style={{ background: "linear-gradient(135deg,rgba(124,58,237,.15),rgba(79,70,229,.1))" }}>
-              <div className="absolute inset-0 pointer-events-none opacity-[.04]"
-                style={{ backgroundImage: "radial-gradient(rgba(255,255,255,1) 1px,transparent 1px)", backgroundSize: "24px 24px" }} />
-              <div className="relative z-10 text-center p-10">
-                <div className="text-8xl mb-4">🎓</div>
-                <div className="flex flex-wrap justify-center gap-3">
-                  {[
-                    { e:"📚", l:"Learn" }, { e:"🏆", l:"Achieve" },
-                    { e:"🤝", l:"Grow" }, { e:"🌟", l:"Excel" },
-                  ].map(({ e, l }) => (
-                    <div key={l} className="flex flex-col items-center gap-1 px-5 py-4 rounded-2xl"
-                      style={{ background: "rgba(124,58,237,.15)", border: "1px solid rgba(124,58,237,.2)" }}>
-                      <span className="text-2xl">{e}</span>
-                      <span className="text-[11px] font-bold text-violet-300">{l}</span>
+            <div>
+              <span className="text-[11px] font-black tracking-[.2em] uppercase text-blue-600">About Our School</span>
+              <h2 className="mt-3 text-3xl lg:text-[42px] font-black text-gray-800 dark:text-gray-100 leading-snug">
+                Our <span className="text-blue-700 dark:text-blue-400">Education System</span><br />
+                Inspires <span className="text-amber-500">You More.</span>
+              </h2>
+              <p className="mt-5 text-gray-500 dark:text-gray-400 text-[15px] leading-relaxed">
+                Nearly three decades of academic excellence. We blend time-tested values with cutting-edge technology to create an environment where every student thrives.
+              </p>
+              <div className="mt-6 space-y-4">
+                {ABOUT_ITEMS.map(({ icon: Icon, title, desc }) => (
+                  <div key={title} className="flex gap-4 p-5 rounded-2xl bg-white dark:bg-gray-700 border border-gray-100 dark:border-gray-600 hover:border-blue-100 dark:hover:border-blue-700 hover:shadow-sm transition-all">
+                    <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <Icon size={20} className="text-blue-600 dark:text-blue-400" />
                     </div>
-                  ))}
-                </div>
-                <p className="mt-6 text-sm text-gray-500">Join 5,000+ students already learning</p>
+                    <div>
+                      <h4 className="font-bold text-gray-800 dark:text-gray-100 text-[14px]">{title}</h4>
+                      <p className="text-[13px] text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">{desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-7 flex flex-wrap items-center gap-4">
+                <a href="#courses"
+                  className="flex items-center gap-2 px-6 py-3 rounded-full text-[13px] font-bold text-white bg-blue-600 hover:bg-blue-700 transition-all shadow-md">
+                  Explore More <ArrowRight size={14} />
+                </a>
+                <a href="#contact"
+                  className="flex items-center gap-2 text-[13px] font-semibold text-gray-500 dark:text-gray-400 hover:text-blue-700 dark:hover:text-blue-400 transition">
+                  <Phone size={14} className="text-blue-600" /> +91 123 456 7890
+                </a>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ═══════════════════════════ TESTIMONIALS ════════════════════ */}
-      <section className="py-28 relative overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] rounded-full blur-3xl pointer-events-none"
-          style={{ background: "rgba(124,58,237,.06)" }} />
-        <div className="relative mx-auto max-w-7xl px-5 lg:px-10">
-          <div className="text-center mb-16">
-            <span className="text-[11px] font-black tracking-[.2em] uppercase text-violet-400">Our Teachers</span>
-            <h2 className="mt-4 text-4xl lg:text-5xl font-black text-white">What Our Teachers Say</h2>
-            <p className="mt-4 text-gray-500 text-[15px] max-w-xl mx-auto">
-              Hear from our dedicated faculty who use EduAdmin every day to make teaching effortless.
+      {/* ══ STATS COUNTER ════════════════════════════════════════ */}
+      <section ref={statsRef} className="py-16 bg-blue-700">
+        <div className="mx-auto max-w-5xl px-5 lg:px-10 grid grid-cols-2 md:grid-cols-4 gap-10">
+          {STATS.map(stat => <StatItem key={stat.label} {...stat} started={statsOn} />)}
+        </div>
+      </section>
+
+      {/* ══ COURSES ═══════════════════════════════════════════════ */}
+      <section id="courses" className="py-20 bg-white dark:bg-gray-900">
+        <div className="mx-auto max-w-7xl px-5 lg:px-10">
+          <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mb-12">
+            <div>
+              <span className="text-[11px] font-black tracking-[.2em] uppercase text-blue-600">Our Courses</span>
+              <h2 className="mt-2 text-3xl lg:text-4xl font-black text-gray-800 dark:text-gray-100">Let's Check Our Courses</h2>
+              <p className="mt-2 text-gray-500 dark:text-gray-400 text-[14px] max-w-lg">
+                Explore our wide range of courses designed to inspire curiosity and build real-world skills across every discipline.
+              </p>
+            </div>
+            <a href="#admissions"
+              className="flex items-center gap-1.5 px-5 py-2.5 rounded-full text-[13px] font-bold text-blue-700 dark:text-blue-400 border-2 border-blue-600 dark:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-all flex-shrink-0">
+              View All <ArrowRight size={14} />
+            </a>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {MOCK_COURSES.map(({ id, title, category, rating, reviews, img, tag }) => (
+              <div key={id}
+                className="rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden hover:shadow-xl transition-all duration-300 group bg-white dark:bg-gray-800 cursor-pointer">
+                <div className="h-44 overflow-hidden relative">
+                  <img src={img} alt={title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-blue-600 text-white text-[11px] font-bold shadow">
+                    {category}
+                  </div>
+                </div>
+                <div className="p-5">
+                  <h3 className="text-[15px] font-bold text-gray-800 dark:text-gray-100 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition mb-3">{title}</h3>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1">
+                      {[1,2,3,4,5].map(i => (
+                        <Star key={i} size={12} className={i <= rating ? "fill-amber-400 text-amber-400" : "fill-gray-200 dark:fill-gray-600 text-gray-200 dark:text-gray-600"} />
+                      ))}
+                      <span className="text-[11px] text-gray-400 dark:text-gray-500 ml-1">({reviews})</span>
+                    </div>
+                    <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-2.5 py-1 rounded-full">
+                      {tag}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ══ TEACHERS ══════════════════════════════════════════════ */}
+      <section id="teachers" className="py-20 bg-slate-50 dark:bg-gray-800">
+        <div className="mx-auto max-w-7xl px-5 lg:px-10">
+          <div className="text-center mb-12">
+            <span className="text-[11px] font-black tracking-[.2em] uppercase text-blue-600">Our Faculty</span>
+            <h2 className="mt-2 text-3xl lg:text-4xl font-black text-gray-800 dark:text-gray-100">Browse Our Instructors</h2>
+            <p className="mt-3 text-gray-500 dark:text-gray-400 text-[15px] max-w-xl mx-auto">
+              Meet our dedicated educators who bring years of expertise and passion to inspire every student every day.
             </p>
           </div>
 
-          {/* ── loading skeleton ── */}
           {teachersLoading && (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {[1,2,3,4,5,6].map(i => (
-                <div key={i} className="rounded-3xl border border-white/8 p-7 animate-pulse"
-                  style={{ background: "rgba(10,8,35,.7)" }}>
-                  <div className="flex gap-1 mb-5">{[1,2,3,4,5].map(j=><div key={j} className="h-3 w-3 rounded-full bg-white/10"/>)}</div>
-                  <div className="space-y-2 mb-6">
-                    <div className="h-3 rounded-full bg-white/8 w-full"/>
-                    <div className="h-3 rounded-full bg-white/8 w-5/6"/>
-                    <div className="h-3 rounded-full bg-white/8 w-4/6"/>
-                  </div>
-                  <div className="flex items-center gap-3 pt-5 border-t border-white/8">
-                    <div className="h-11 w-11 rounded-2xl bg-white/10 shrink-0"/>
-                    <div className="space-y-1.5 flex-1">
-                      <div className="h-3 rounded-full bg-white/10 w-2/3"/>
-                      <div className="h-2.5 rounded-full bg-white/6 w-1/2"/>
-                    </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[1,2,3,4].map(i => (
+                <div key={i} className="rounded-2xl bg-white dark:bg-gray-700 border border-gray-100 dark:border-gray-600 overflow-hidden animate-pulse">
+                  <div className="h-32 bg-gray-100 dark:bg-gray-600" />
+                  <div className="p-5 space-y-3">
+                    <div className="h-4 bg-gray-100 dark:bg-gray-600 rounded-full w-3/4" />
+                    <div className="h-3 bg-gray-100 dark:bg-gray-600 rounded-full w-1/2" />
+                    <div className="h-3 bg-gray-100 dark:bg-gray-600 rounded-full w-full" />
+                    <div className="h-3 bg-gray-100 dark:bg-gray-600 rounded-full w-4/5" />
                   </div>
                 </div>
               ))}
             </div>
           )}
 
-          {/* ── no teachers yet ── */}
           {!teachersLoading && teachers.length === 0 && (
             <div className="text-center py-16">
-              <School size={48} className="mx-auto mb-4 text-gray-600" />
-              <p className="text-gray-500 text-[15px]">Teacher testimonials will appear here once teachers are registered.</p>
+              <div className="h-20 w-20 rounded-2xl bg-blue-50 dark:bg-gray-700 flex items-center justify-center mx-auto mb-4">
+                <School size={36} className="text-blue-300 dark:text-gray-500" />
+              </div>
+              <p className="text-gray-400 dark:text-gray-500 text-[15px]">Teacher profiles will appear here once registered.</p>
             </div>
           )}
 
-          {/* ── dynamic teacher cards ── */}
           {!teachersLoading && teachers.length > 0 && (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {teachers.map((teacher, idx) => {
-                const quote = TEACHER_QUOTES[idx % TEACHER_QUOTES.length];
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {teachers.slice(0, 8).map((teacher, idx) => {
                 const grad  = GRAD_POOL[idx % GRAD_POOL.length];
+                const quote = TEACHER_QUOTES[idx % TEACHER_QUOTES.length];
                 return (
                   <div key={teacher._id}
-                    className="rounded-3xl border border-white/8 p-7 flex flex-col transition-all duration-300 hover:border-white/16 hover:-translate-y-1"
-                    style={{ background: "rgba(10,8,35,.7)", backdropFilter: "blur(16px)" }}>
-
-                    {/* stars */}
-                    <div className="flex gap-0.5 mb-5">
-                      {[1,2,3,4,5].map(i => <Star key={i} size={14} className="fill-amber-400 text-amber-400" />)}
+                    className="bg-white dark:bg-gray-700 rounded-2xl border border-gray-100 dark:border-gray-600 overflow-hidden hover:shadow-xl transition-all duration-300 group text-center">
+                    <div className={`h-28 bg-gradient-to-br ${grad} flex items-center justify-center relative`}>
+                      {teacher.profileImage ? (
+                        <img
+                          src={teacher.profileImage}
+                          alt={teacher.name}
+                          className="h-[80px] w-[80px] rounded-2xl object-cover border-2 border-white/60 shadow-lg"
+                        />
+                      ) : (
+                        <div className="h-[72px] w-[72px] rounded-2xl bg-white/25 border-2 border-white/40 flex items-center justify-center">
+                          <span className="text-2xl font-black text-white">{teacher.initials}</span>
+                        </div>
+                      )}
                     </div>
-
-                    {/* quote */}
-                    <p className="text-[14px] text-gray-300 leading-relaxed flex-1">"{quote}"</p>
-
-                    {/* teacher info */}
-                    <div className="mt-6 flex items-center gap-3 pt-5 border-t border-white/8">
-                      {/* avatar with initials */}
-                      <div className={`h-11 w-11 rounded-2xl bg-gradient-to-br ${grad} flex items-center justify-center text-[12px] font-black text-white shrink-0 shadow-lg`}>
-                        {teacher.initials}
+                    <div className="p-5">
+                      <h3 className="font-bold text-gray-800 dark:text-gray-100 text-[15px] truncate group-hover:text-blue-700 dark:group-hover:text-blue-400 transition">
+                        {teacher.name}
+                      </h3>
+                      <p className="text-[12px] text-blue-600 dark:text-blue-400 font-semibold mt-0.5">
+                        {teacher.department ? `${teacher.department} Dept.` : "Faculty"}
+                        {teacher.joinYear ? ` · Since ${teacher.joinYear}` : ""}
+                      </p>
+                      <div className="flex justify-center gap-0.5 mt-3 mb-3">
+                        {[1,2,3,4,5].map(i => <Star key={i} size={12} className="fill-amber-400 text-amber-400" />)}
                       </div>
-                      <div className="min-w-0">
-                        <p className="text-[14px] font-bold text-white truncate">{teacher.name}</p>
-                        <p className="text-[12px] text-gray-500">
-                          {teacher.department ? `${teacher.department} Dept.` : "Faculty"}
-                          {teacher.joinYear ? ` · Since ${teacher.joinYear}` : ""}
-                        </p>
-                      </div>
+                      <p className="text-[12px] text-gray-500 dark:text-gray-400 leading-relaxed line-clamp-3 italic">"{quote}"</p>
                     </div>
                   </div>
                 );
               })}
             </div>
           )}
+        </div>
+      </section>
 
-
-          {/* CTA strip */}
-          <div className="mt-16 rounded-3xl p-8 flex flex-col sm:flex-row items-center justify-between gap-6"
-            style={{ background: "rgba(124,58,237,.1)", border: "1px solid rgba(124,58,237,.2)" }}>
-            <div>
-              <p className="text-xl font-black text-white">Still not convinced?</p>
-              <p className="text-[14px] text-gray-400 mt-1">Talk to our admission team — we'd love to help you.</p>
-            </div>
-            <div className="flex gap-3 flex-shrink-0">
-              <a href="#contact"
-                className="px-6 py-3 rounded-xl text-[13px] font-bold text-gray-300 hover:text-white transition"
-                style={{ border: "1px solid rgba(255,255,255,.12)", background: "rgba(255,255,255,.05)" }}>
-                Contact Us
-              </a>
-              <Link to="/register?role=student"
-                className="flex items-center gap-2 px-6 py-3 rounded-xl text-[13px] font-bold text-white transition hover:opacity-90"
-                style={{ background: "linear-gradient(135deg,#7c3aed,#4338ca)", boxShadow: "0 0 20px rgba(124,58,237,.3)" }}>
-                Enroll Now <ArrowRight size={13} />
-              </Link>
-            </div>
+      {/* ══ FAQ ═══════════════════════════════════════════════════ */}
+      <section className="py-20 bg-white dark:bg-gray-900">
+        <div className="mx-auto max-w-4xl px-5 lg:px-10">
+          <div className="text-center mb-12">
+            <span className="text-[11px] font-black tracking-[.2em] uppercase text-blue-600">FAQ</span>
+            <h2 className="mt-2 text-3xl lg:text-4xl font-black text-gray-800 dark:text-gray-100">General Frequently Asked Questions</h2>
+            <p className="mt-3 text-gray-500 dark:text-gray-400 text-[15px]">Find answers to the most common questions from parents and students.</p>
+          </div>
+          <div className="space-y-3">
+            {FAQS.map(({ q, a }, i) => (
+              <div key={i} className="rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden bg-white dark:bg-gray-800 hover:border-blue-100 dark:hover:border-blue-700 transition-colors">
+                <button onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                  className="w-full flex items-center justify-between px-6 py-4 text-left gap-4 hover:bg-slate-50 dark:hover:bg-gray-700 transition-colors">
+                  <span className="font-semibold text-gray-800 dark:text-gray-100 text-[14px] leading-snug">{q}</span>
+                  <div className={`h-7 w-7 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors ${
+                    openFaq === i ? "bg-blue-600" : "bg-gray-100 dark:bg-gray-700"
+                  }`}>
+                    {openFaq === i
+                      ? <Minus size={14} className="text-white" />
+                      : <Plus  size={14} className="text-gray-500 dark:text-gray-400" />}
+                  </div>
+                </button>
+                {openFaq === i && (
+                  <div className="px-6 pb-5 pt-4 text-[14px] text-gray-500 dark:text-gray-400 leading-relaxed border-t border-gray-100 dark:border-gray-700">
+                    {a}
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ═══════════════════════════ FOOTER ══════════════════════════ */}
-      <footer id="contact" className="border-t border-white/8 pt-20 pb-10 relative">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 h-px w-1/2 pointer-events-none"
-          style={{ background: "linear-gradient(90deg,transparent,rgba(124,58,237,.6),transparent)" }} />
+      {/* ══ TESTIMONIALS ═════════════════════════════════════════ */}
+      <section className="py-20 bg-blue-700">
         <div className="mx-auto max-w-7xl px-5 lg:px-10">
-
-          {/* main grid */}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-12 pb-12 border-b border-white/8">
-            {/* brand */}
-            <div>
-              <div className="flex items-center gap-3 mb-5">
-                <div className="h-10 w-10 rounded-2xl flex items-center justify-center"
-                  style={{ background: "linear-gradient(135deg,#7c3aed,#4338ca)" }}>
-                  <GraduationCap size={20} className="text-white" />
+          <div className="text-center mb-12">
+            <span className="text-[11px] font-black tracking-[.2em] uppercase text-blue-300">Testimonials</span>
+            <h2 className="mt-2 text-3xl lg:text-4xl font-black text-white">What Our Students Say</h2>
+            <p className="mt-3 text-blue-200 text-[15px] max-w-xl mx-auto">
+              Hear from students and parents who have experienced the Growth School difference.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {TESTIMONIALS.map(({ name, role, text }) => {
+              const initials = name.split(" ").map(n => n[0]).join("");
+              return (
+                <div key={name} className="bg-white/10 border border-white/15 rounded-2xl p-6 hover:bg-white/15 transition-all">
+                  <div className="flex gap-0.5 mb-4">
+                    {[1,2,3,4,5].map(i => <Star key={i} size={13} className="fill-amber-400 text-amber-400" />)}
+                  </div>
+                  <p className="text-[14px] text-blue-50 leading-relaxed mb-5">"{text}"</p>
+                  <div className="flex items-center gap-3 pt-4 border-t border-white/10">
+                    <div className="h-11 w-11 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center text-[13px] font-black text-white">
+                      {initials}
+                    </div>
+                    <div>
+                      <p className="font-bold text-white text-[14px]">{name}</p>
+                      <p className="text-[12px] text-blue-300">{role}</p>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <p className="font-black text-white text-[15px]">EduAdmin</p>
-                  <p className="text-[10px] text-gray-600">School Management</p>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ══ BLOG / NEWS ═══════════════════════════════════════════ */}
+      <section id="blog" className="py-20 bg-slate-50 dark:bg-gray-800">
+        <div className="mx-auto max-w-7xl px-5 lg:px-10">
+          <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mb-12">
+            <div>
+              <span className="text-[11px] font-black tracking-[.2em] uppercase text-blue-600">News & Blog</span>
+              <h2 className="mt-2 text-3xl lg:text-4xl font-black text-gray-800 dark:text-gray-100">Latest News & Blog</h2>
+              <p className="mt-2 text-gray-500 dark:text-gray-400 text-[14px]">Stay updated with the latest news, events and announcements from Growth School.</p>
+            </div>
+            <a href="#"
+              className="flex items-center gap-1.5 px-5 py-2.5 rounded-full text-[13px] font-bold text-blue-700 dark:text-blue-400 border-2 border-blue-600 dark:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-all flex-shrink-0">
+              All Posts <ArrowRight size={14} />
+            </a>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {BLOGS.map(({ id, cat, date, title, desc, img }) => (
+              <div key={id}
+                className="bg-white dark:bg-gray-700 rounded-2xl border border-gray-100 dark:border-gray-600 overflow-hidden hover:shadow-xl transition-all duration-300 group cursor-pointer flex flex-col">
+                <div className="h-48 overflow-hidden relative shrink-0">
+                  <img src={img} alt={title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <div className="absolute top-4 left-4">
+                    <span className="text-[11px] font-bold text-white bg-blue-600 px-2.5 py-1 rounded-full uppercase tracking-wide shadow">{cat}</span>
+                  </div>
+                </div>
+                <div className="p-6 flex flex-col flex-1">
+                  <p className="text-[11px] text-gray-400 dark:text-gray-500 mb-2">{date}</p>
+                  <h3 className="font-bold text-gray-800 dark:text-gray-100 text-[15px] leading-snug group-hover:text-blue-700 dark:group-hover:text-blue-400 transition mb-2">{title}</h3>
+                  <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed line-clamp-2 flex-1">{desc}</p>
+                  <div className="mt-4 flex items-center gap-1.5 text-[13px] font-semibold text-blue-600 group-hover:gap-2.5 transition-all">
+                    Read More <ArrowRight size={13} />
+                  </div>
                 </div>
               </div>
-              <p className="text-[13px] text-gray-500 leading-relaxed mb-6">
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ══ ADMISSIONS CTA ════════════════════════════════════════ */}
+      <section id="admissions" className="py-20 bg-white dark:bg-gray-900">
+        <div className="mx-auto max-w-6xl px-5 lg:px-10">
+          {/* Section header */}
+          <div className="text-center mb-12">
+            <span className="text-[11px] font-black tracking-[.2em] uppercase text-blue-600">Admissions Open</span>
+            <h2 className="mt-2 text-3xl lg:text-4xl font-black text-gray-800 dark:text-gray-100">
+              Begin Your Journey <span className="text-blue-700 dark:text-blue-400">With Us</span>
+            </h2>
+            <p className="mt-3 text-gray-500 dark:text-gray-400 text-[15px] max-w-xl mx-auto">
+              Applications for Academic Year 2025–26 are now open. Join our growing family of learners and achievers.
+            </p>
+          </div>
+
+          {/* Main card */}
+          <div className="rounded-3xl overflow-hidden shadow-2xl border border-gray-100 dark:border-gray-700">
+            <div className="grid lg:grid-cols-5">
+
+              {/* Left: photo */}
+              <div className="lg:col-span-2 relative min-h-[260px] lg:min-h-0">
+                <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-blue-900/90 via-blue-900/50 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 p-8">
+                  <div className="grid grid-cols-2 gap-3 max-w-[200px]">
+                    {[["5,000+","Students"],["98%","Pass Rate"],["150+","Scholarships"],["28yrs","Experience"]].map(([v, l]) => (
+                      <div key={l} className="rounded-2xl bg-white/15 border border-white/25 px-3 py-2.5 text-center backdrop-blur-sm">
+                        <p className="text-lg font-black text-white">{v}</p>
+                        <p className="text-[10px] text-blue-200 font-semibold mt-0.5">{l}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Right: content */}
+              <div className="lg:col-span-3 bg-blue-700 p-8 lg:p-12">
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/15 border border-white/20 mb-6">
+                  <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
+                  <span className="text-[11px] font-bold text-white">Now Accepting Applications</span>
+                </div>
+
+                <h3 className="text-2xl lg:text-3xl font-black text-white leading-snug mb-4">
+                  Ready to Join<br />
+                  <span className="text-amber-400">Our School Family?</span>
+                </h3>
+
+                <div className="grid sm:grid-cols-2 gap-2.5 mb-8">
+                  {[
+                    ["Nursery to Class 12", CheckCircle2],
+                    ["Merit-based Scholarships", Trophy],
+                    ["Online Application Process", BookOpen],
+                    ["Free Counselling Session", Users],
+                    ["Digital Parent Portal", Star],
+                    ["CBSE Affiliated", GraduationCap],
+                  ].map(([text, Icon]) => (
+                    <div key={text} className="flex items-center gap-2.5">
+                      <Icon size={15} className="text-amber-400 shrink-0" />
+                      <span className="text-[13px] text-blue-100">{text}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap gap-3">
+                  <Link
+                    to="/register?role=student"
+                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold text-sm shadow-lg transition-all duration-300 hover:from-blue-700 hover:to-indigo-700 hover:shadow-2xl hover:-translate-y-1"
+                  >
+                    Apply Now
+                    <ArrowRight size={16} />
+                  </Link>
+                  <a href="#contact"
+                    className="flex items-center gap-2 px-7 py-3.5 rounded-full text-[14px] font-bold text-white border-2 border-white/30 hover:bg-white/10 transition-all">
+                    Contact Us
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Process steps */}
+          <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { step: "01", title: "Fill Application", desc: "Complete the online form with student details and class preference." },
+              { step: "02", title: "Document Upload", desc: "Submit required documents — certificates, ID and photos." },
+              { step: "03", title: "Counselling", desc: "Meet our admissions team for a free guidance session." },
+              { step: "04", title: "Confirmation", desc: "Receive your admission confirmation and start date." },
+            ].map(({ step, title, desc }) => (
+              <div key={step} className="relative p-5 rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-blue-200 dark:hover:border-blue-700 hover:shadow-md transition-all">
+                <span className="text-4xl font-black text-blue-100 dark:text-blue-900 select-none absolute top-4 right-5">{step}</span>
+                <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center mb-3">
+                  <CheckCircle2 size={20} className="text-blue-600 dark:text-blue-400" />
+                </div>
+                <h4 className="font-bold text-gray-800 dark:text-gray-100 text-[14px] mb-1">{title}</h4>
+                <p className="text-[12px] text-gray-500 dark:text-gray-400 leading-relaxed">{desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ══ FOOTER ════════════════════════════════════════════════ */}
+      <footer id="contact" className="bg-gray-900 pt-16 pb-8">
+        <div className="mx-auto max-w-7xl px-5 lg:px-10">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-gray-800">
+            <div>
+              <div className="flex items-center gap-2.5 mb-5">
+                <div className="h-11 w-11 rounded-xl bg-blue-600 flex items-center justify-center">
+                  <GraduationCap size={22} className="text-white" />
+                </div>
+                <div className="leading-none">
+                  <p className="font-black text-white text-[17px]">Growth School</p>
+                  <p className="text-[9px] text-gray-500 uppercase tracking-widest mt-0.5">School Management</p>
+                </div>
+              </div>
+              <p className="text-[13px] text-gray-500 leading-relaxed mb-5">
                 Empowering schools with smart digital tools since 1995. Excellence in education, every single day.
               </p>
               <div className="flex gap-2">
                 {[["𝕏","X"],["in","LinkedIn"],["f","Facebook"],["▶","YouTube"]].map(([s]) => (
-                  <button key={s} className="h-9 w-9 rounded-xl flex items-center justify-center text-[11px] font-bold text-gray-500 hover:text-white transition hover:scale-110"
-                    style={{ background: "rgba(255,255,255,.06)", border: "1px solid rgba(255,255,255,.08)" }}>
+                  <button key={s}
+                    className="h-9 w-9 rounded-lg flex items-center justify-center text-[11px] font-bold text-gray-500 hover:text-white hover:bg-blue-600 transition border border-gray-700">
                     {s}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* quick links */}
             <div>
               <h4 className="text-[13px] font-bold text-white mb-5 tracking-wide">Quick Links</h4>
               <ul className="space-y-3">
-                {[["Home","#home"],["About","#about"],["Features","#features"],["Admissions","#admissions"],["Gallery","#gallery"]].map(([l,h]) => (
+                {[["Home","#home"],["Courses","#courses"],["About","#about"],["Admissions","#admissions"],["Blog","#blog"]].map(([l,h]) => (
                   <li key={l}>
-                    <a href={h} className="text-[13px] text-gray-500 hover:text-white transition flex items-center gap-2 group">
-                      <span className="h-0.5 w-0 group-hover:w-3 bg-violet-500 transition-all duration-200 rounded-full" />
-                      {l}
+                    <a href={h} className="text-[13px] text-gray-500 hover:text-blue-400 transition flex items-center gap-2 group">
+                      <span className="h-0.5 w-0 group-hover:w-3 bg-blue-500 transition-all duration-200 rounded-full" />{l}
                     </a>
                   </li>
                 ))}
               </ul>
             </div>
 
-            {/* portals */}
             <div>
               <h4 className="text-[13px] font-bold text-white mb-5 tracking-wide">Portals</h4>
               <ul className="space-y-3">
-                {[["Admin Portal","/login?role=admin"],["Teacher Portal","/login?role=teacher"],["Student Portal","/login?role=student"],["Parent Portal","/login?role=parent"],["New Admission","/register?role=student"]].map(([l,to]) => (
+                {[
+                  ["Admin Portal",   "/admin/login"         ],
+                  ["Teacher Portal", "/login?role=teacher"  ],
+                  ["Student Portal", "/login?role=student"  ],
+                  ["Parent Portal",  "/login?role=parent"   ],
+                  ["New Admission",  "/register?role=student"],
+                ].map(([l, to]) => (
                   <li key={l}>
-                    <Link to={to} className="text-[13px] text-gray-500 hover:text-white transition flex items-center gap-2 group">
-                      <span className="h-0.5 w-0 group-hover:w-3 bg-violet-500 transition-all duration-200 rounded-full" />
-                      {l}
+                    <Link to={to} className="text-[13px] text-gray-500 hover:text-blue-400 transition flex items-center gap-2 group">
+                      <span className="h-0.5 w-0 group-hover:w-3 bg-blue-500 transition-all duration-200 rounded-full" />{l}
                     </Link>
                   </li>
                 ))}
               </ul>
             </div>
 
-            {/* contact */}
             <div>
               <h4 className="text-[13px] font-bold text-white mb-5 tracking-wide">Contact Us</h4>
               <ul className="space-y-4">
                 {[
-                  [MapPin,  "123 School Road, Education City – 400001"],
-                  [Phone,   "+91 98765 43210"],
-                  [Mail,    "info@eduadmin.school"],
-                  [MessageSquare,"Mon – Sat · 8 AM to 5 PM"],
+                  [MapPin,        "123 School Road, Education City – 400001"],
+                  [Phone,         "+91 98765 43210"                         ],
+                  [Mail,          "info@eduadmin.school"                    ],
+                  [MessageSquare, "Mon – Sat · 8 AM to 5 PM"               ],
                 ].map(([Icon, text], i) => (
                   <li key={i} className="flex items-start gap-3">
-                    <div className="h-7 w-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
-                      style={{ background: "rgba(124,58,237,.15)" }}>
-                      <Icon size={13} className="text-violet-400" />
+                    <div className="h-7 w-7 rounded-lg bg-blue-600/20 flex items-center justify-center shrink-0 mt-0.5">
+                      <Icon size={13} className="text-blue-400" />
                     </div>
                     <span className="text-[13px] text-gray-500 leading-relaxed">{text}</span>
                   </li>
@@ -875,10 +894,11 @@ export default function Landing() {
             </div>
           </div>
 
-          {/* bottom bar */}
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-[12px] text-gray-600">© {new Date().getFullYear()} EduAdmin School Management System. All rights reserved.</p>
-            <div className="flex gap-6">
+            <p className="text-[12px] text-gray-600">
+              © {new Date().getFullYear()} Growth School Management System. All rights reserved.
+            </p>
+            <div className="flex gap-5">
               {["Privacy Policy","Terms of Use","Sitemap"].map(l => (
                 <button key={l} className="text-[12px] text-gray-600 hover:text-gray-400 transition">{l}</button>
               ))}

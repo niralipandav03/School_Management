@@ -52,15 +52,15 @@ const Dashboard = () => {
         <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="text-lg font-semibold">System Graph</h2>
-            <BarChart3 size={20} className="text-indigo-400" />
+            <BarChart3 size={20} className="text-blue-600" />
           </div>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={systemData}>
                 <XAxis dataKey="name" stroke="#94a3b8" fontSize={12} />
                 <YAxis stroke="#94a3b8" fontSize={12} allowDecimals={false} />
-                <Tooltip cursor={{ fill: "rgba(99,102,241,0.08)" }} />
-                <Bar dataKey="value" fill="#6366f1" radius={[8, 8, 0, 0]} />
+                <Tooltip cursor={{ fill: "rgba(37,99,235,0.08)" }} />
+                <Bar dataKey="value" fill="#2563eb" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -69,7 +69,7 @@ const Dashboard = () => {
         <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="text-lg font-semibold">Attendance Chart</h2>
-            <CalendarDays size={20} className="text-indigo-400" />
+            <CalendarDays size={20} className="text-blue-600" />
           </div>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">

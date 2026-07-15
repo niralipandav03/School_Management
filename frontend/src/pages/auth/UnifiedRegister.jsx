@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
-  ArrowLeft, Briefcase, Eye, EyeOff, GraduationCap, Hash,
-  Heart, Lock, Mail, MapPin, Phone, School, User,
+  ArrowLeft, Eye, EyeOff, GraduationCap,
+  Heart, Lock, Mail, MapPin, School, User, Users,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import API from "../../api/axios";
@@ -20,6 +20,15 @@ const ACCENT = {
   blue:    { tab: "bg-blue-600 text-white",     focus: "focus-within:border-blue-500",    btn: "bg-blue-600 hover:bg-blue-500",       icon: "text-blue-400",    ring: "bg-blue-500/15"    },
   amber:   { tab: "bg-amber-600 text-white",    focus: "focus-within:border-amber-500",   btn: "bg-amber-600 hover:bg-amber-500",     icon: "text-amber-400",   ring: "bg-amber-500/15"   },
 };
+
+const DEPARTMENTS = [
+  "Mathematics", "Science", "Physics", "Chemistry", "Biology",
+  "English", "Hindi", "Social Studies", "History", "Geography",
+  "Computer Science", "Physical Education", "Arts", "Music",
+  "Commerce", "Economics", "Accountancy", "Business Studies",
+];
+
+const CLASS_OPTIONS = Array.from({ length: 12 }, (_, i) => `Class ${i + 1}`);
 
 /* ── shared input wrapper ─────────────────────────────────────────────── */
 const Field = ({ label, focus, icon: Icon, children, span2 = false, optional = false }) => (
@@ -49,11 +58,11 @@ const UnifiedRegister = () => {
   /* shared */
   const [base, setBase] = useState({ name: "", email: "", password: "", confirmPassword: "" });
   /* student extras */
-  const [stu, setStu] = useState({ rollNumber: "", section: "", phone: "" });
+  const [stu, setStu] = useState({ rollNumber: "", class: "", section: "", phone: "" });
   /* teacher extras */
-  const [tch, setTch] = useState({ employeeId: "", department: "", phone: "" });
+  const [tch, setTch] = useState({ department: "", phone: "" });
   /* parent extras */
-  const [par, setPar] = useState({ phone: "", address: "", relation: "father", childRollNumber: "" });
+  const [par, setPar] = useState({ fatherName: "", motherName: "", phone: "", address: "", relation: "father", childRollNumber: "", childClass: "", childDivision: "" });
 
   const setB = (k) => (e) => setBase((p) => ({ ...p, [k]: e.target.value }));
   const setS = (k) => (e) => setStu((p)  => ({ ...p, [k]: e.target.value }));
@@ -73,7 +82,9 @@ const UnifiedRegister = () => {
     if (base.password.length < 6) { toast.error("Password must be at least 6 characters"); return false; }
     if (base.password !== base.confirmPassword) { toast.error("Passwords do not match"); return false; }
     if (role === "student" && !stu.rollNumber.trim()) { toast.error("Roll number is required"); return false; }
-    if (role === "teacher" && !tch.employeeId.trim()) { toast.error("Employee ID is required"); return false; }
+    if (role === "student" && stu.phone && !/^\d{10}$/.test(stu.phone.trim())) {
+      toast.error("Phone must be exactly 10 digits"); return false;
+    }
     if (role === "teacher" && tch.phone && !/^\d{10}$/.test(tch.phone.trim())) {
       toast.error("Phone must be exactly 10 digits"); return false;
     }
@@ -88,17 +99,23 @@ const UnifiedRegister = () => {
       if (role === "student") {
         await API.post("/auth/register-student", {
           name: base.name, email: base.email, password: base.password,
-          rollNumber: stu.rollNumber, section: stu.section, phone: stu.phone,
+          rollNumber: stu.rollNumber, section: stu.section || undefined,
+          className: stu.class || undefined, phone: stu.phone || undefined,
         });
       } else if (role === "teacher") {
         await API.post("/auth/register-teacher", {
           name: base.name, email: base.email, password: base.password,
-          employeeId: tch.employeeId, department: tch.department, phone: tch.phone,
+          department: tch.department || undefined,
+          phone: tch.phone || undefined,
         });
       } else {
         await registerParent({
           name: base.name, email: base.email, password: base.password,
-          phone: par.phone, address: par.address, relation: par.relation,
+          fatherName: par.fatherName || undefined,
+          motherName: par.motherName || undefined,
+          phone: par.phone || undefined,
+          address: par.address || undefined,
+          relation: par.relation,
           childRollNumber: par.childRollNumber || undefined,
         });
       }
@@ -113,8 +130,8 @@ const UnifiedRegister = () => {
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0a0f1e] px-4 py-10">
-      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-indigo-600/15 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-purple-600/15 blur-3xl" />
+      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-blue-600/15 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-amber-500/15 blur-3xl" />
 
       <div className="relative z-10 w-full max-w-lg">
         <Link to="/" className="mb-6 inline-flex items-center gap-2 text-sm text-gray-400 transition hover:text-white">
@@ -173,38 +190,66 @@ const UnifiedRegister = () => {
 
             {/* ─ STUDENT extras ─ */}
             {role === "student" && <>
-              <Field label="Roll Number" focus={a.focus} icon={Hash}>
+              <Field label="Roll Number" focus={a.focus} icon={GraduationCap}>
                 <input type="text" value={stu.rollNumber} onChange={setS("rollNumber")} placeholder="e.g. STU001" className={inputCls} required />
               </Field>
-              <Field label="Section" focus={a.focus} icon={GraduationCap} optional>
+
+              <label className="block">
+                <span className="mb-2 block text-sm font-medium text-gray-300">Class</span>
+                <select value={stu.class} onChange={setS("class")}
+                  className={`h-12 w-full rounded-xl border border-gray-700 bg-[#1f2937] px-4 text-sm text-white outline-none ${a.focus}`}>
+                  <option value="">Select Class</option>
+                  {CLASS_OPTIONS.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </label>
+
+              <Field label="Section / Division" focus={a.focus} icon={Users} optional>
                 <input type="text" value={stu.section} onChange={setS("section")} placeholder="e.g. A" className={inputCls} />
               </Field>
-              <Field label="Phone" focus={a.focus} icon={Phone} span2 optional>
-                <input type="tel" value={stu.phone} onChange={setS("phone")} placeholder="+91 9876543210" className={inputCls} />
+
+              <Field label="Mobile Phone" focus={a.focus} icon={School} optional>
+                <input type="tel" value={stu.phone} onChange={setS("phone")} placeholder="9876543210 (10 digits)" maxLength={10} className={inputCls} />
               </Field>
             </>}
 
             {/* ─ TEACHER extras ─ */}
             {role === "teacher" && <>
-              <Field label="Employee ID" focus={a.focus} icon={Briefcase}>
-                <input type="text" value={tch.employeeId} onChange={setT("employeeId")} placeholder="e.g. EMP001" className={inputCls} required />
+              <label className="block">
+                <span className="mb-2 block text-sm font-medium text-gray-300">Department <span className="text-gray-600">(optional)</span></span>
+                <select value={tch.department} onChange={setT("department")}
+                  className={`h-12 w-full rounded-xl border border-gray-700 bg-[#1f2937] px-4 text-sm text-white outline-none ${a.focus}`}>
+                  <option value="">Select Department</option>
+                  {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
+                </select>
+              </label>
+
+              <Field label="Phone" focus={a.focus} icon={School} optional>
+                <input type="tel" value={tch.phone} onChange={setT("phone")} placeholder="9876543210 (10 digits)" maxLength={10} className={inputCls} />
               </Field>
-              <Field label="Department" focus={a.focus} icon={School} optional>
-                <input type="text" value={tch.department} onChange={setT("department")} placeholder="e.g. Mathematics" className={inputCls} />
-              </Field>
-              <Field label="Phone" focus={a.focus} icon={Phone} span2>
-                <input type="tel" value={tch.phone} onChange={setT("phone")} placeholder="9876543210 (10 digits)" maxLength={10} className={inputCls} required />
-              </Field>
+
+              <div className="sm:col-span-2 rounded-xl border border-blue-500/20 bg-blue-500/10 px-4 py-3">
+                <p className="text-[12px] text-blue-300 font-medium">
+                  Your Employee ID will be automatically generated by the admin after registration.
+                </p>
+              </div>
             </>}
 
             {/* ─ PARENT extras ─ */}
             {role === "parent" && <>
-              <Field label="Phone" focus={a.focus} icon={Phone} optional>
+              <Field label="Father's Name" focus={a.focus} icon={User} optional>
+                <input type="text" value={par.fatherName} onChange={setP("fatherName")} placeholder="Father's full name" className={inputCls} />
+              </Field>
+
+              <Field label="Mother's Name" focus={a.focus} icon={User} optional>
+                <input type="text" value={par.motherName} onChange={setP("motherName")} placeholder="Mother's full name" className={inputCls} />
+              </Field>
+
+              <Field label="Phone" focus={a.focus} icon={School} optional>
                 <input type="tel" value={par.phone} onChange={setP("phone")} placeholder="9876543210" className={inputCls} />
               </Field>
 
               <label className="block">
-                <span className="mb-2 block text-sm font-medium text-gray-300">Relation</span>
+                <span className="mb-2 block text-sm font-medium text-gray-300">Relation to Child</span>
                 <select value={par.relation} onChange={setP("relation")}
                   className={`h-12 w-full rounded-xl border border-gray-700 bg-[#1f2937] px-4 text-sm text-white outline-none ${a.focus}`}>
                   <option value="father">Father</option>
@@ -213,12 +258,29 @@ const UnifiedRegister = () => {
                 </select>
               </label>
 
-              <Field label="Address" focus={a.focus} icon={MapPin} span2 optional>
+              <Field label="Home Address" focus={a.focus} icon={MapPin} span2 optional>
                 <input type="text" value={par.address} onChange={setP("address")} placeholder="Home address" className={inputCls} />
               </Field>
 
-              <Field label="Child's Roll Number" focus={a.focus} icon={Hash} span2 optional>
+              <div className="sm:col-span-2 text-[11px] font-black tracking-[.15em] uppercase text-amber-400/70 pt-1">
+                Link Your Child (Optional)
+              </div>
+
+              <Field label="Child's Roll Number" focus={a.focus} icon={GraduationCap} optional>
                 <input type="text" value={par.childRollNumber} onChange={setP("childRollNumber")} placeholder="e.g. STU001" className={inputCls} />
+              </Field>
+
+              <label className="block">
+                <span className="mb-2 block text-sm font-medium text-gray-300">Child's Class <span className="text-gray-600">(optional)</span></span>
+                <select value={par.childClass} onChange={setP("childClass")}
+                  className={`h-12 w-full rounded-xl border border-gray-700 bg-[#1f2937] px-4 text-sm text-white outline-none ${a.focus}`}>
+                  <option value="">Select Class</option>
+                  {CLASS_OPTIONS.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </label>
+
+              <Field label="Child's Division / Section" focus={a.focus} icon={Users} span2 optional>
+                <input type="text" value={par.childDivision} onChange={setP("childDivision")} placeholder="e.g. A" className={inputCls} />
               </Field>
             </>}
 

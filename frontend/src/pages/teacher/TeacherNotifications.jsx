@@ -7,7 +7,7 @@ import PageShell from "../../components/ui/PageShell";
 import Loader from "../../components/ui/Loader";
 
 const typeColor = {
-  exam: "border-indigo-500",
+  exam: "border-blue-600",
   fee: "border-yellow-500",
   holiday: "border-emerald-500",
   general: "border-[var(--muted)]",
@@ -72,12 +72,12 @@ const TeacherNotifications = () => {
   return (
     <PageShell
       title="Notifications"
-      subtitle="Send announcements to students and view all school notices."
+      subtitle="Send announcements to students or parents, and view all school notices."
       actions={
         <button
           type="button"
           onClick={() => setShowForm((v) => !v)}
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-500 px-4 text-sm font-semibold text-white hover:bg-indigo-400"
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-500"
         >
           <Plus size={18} /> New Notification
         </button>
@@ -85,7 +85,7 @@ const TeacherNotifications = () => {
     >
       {showForm && (
         <form onSubmit={handleSend} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
-          <h2 className="mb-4 text-lg font-semibold">Send Notification to Students</h2>
+          <h2 className="mb-4 text-lg font-semibold">Send Notification</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <label className="block md:col-span-2">
               <span className="mb-2 block text-sm font-medium">Title *</span>
@@ -127,6 +127,7 @@ const TeacherNotifications = () => {
                 className="h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--field)] px-3 text-sm outline-none"
               >
                 <option value="student">Students Only</option>
+                <option value="parent">Parents Only</option>
                 <option value="all">Everyone</option>
               </select>
             </label>
@@ -137,7 +138,7 @@ const TeacherNotifications = () => {
             </button>
             <button
               disabled={saving}
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-500 px-4 text-sm font-semibold text-white disabled:opacity-60"
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60"
             >
               <Send size={16} />
               {saving ? "Sending…" : "Send"}

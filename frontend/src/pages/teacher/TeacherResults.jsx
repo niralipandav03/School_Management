@@ -269,7 +269,7 @@ const TeacherResults = () => {
               type="button"
               onClick={handleSave}
               disabled={saving || !selectedExam}
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-500 px-5 text-sm font-semibold text-white disabled:opacity-60"
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white disabled:opacity-60"
             >
               <Save size={16} />
               {saving ? "Saving…" : "Save Results"}

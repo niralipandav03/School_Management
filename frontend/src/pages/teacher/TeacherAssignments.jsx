@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 import { Plus, Send } from "lucide-react";
 import toast from "react-hot-toast";
-import { getTeacherAssignments, uploadTeacherAssignment } from "../../api/teacherPanelApi";
+import { getClasses, getTeacherAssignments, uploadTeacherAssignment } from "../../api/teacherPanelApi";
 import PageShell from "../../components/ui/PageShell";
 import Loader from "../../components/ui/Loader";
 
-const initialForm = { title: "", description: "", section: "", dueDate: "" };
+const initialForm = { title: "", description: "", classId: "", section: "", dueDate: "" };
 
 const TeacherAssignments = () => {
   const [form, setForm] = useState(initialForm);
   const [saving, setSaving] = useState(false);
   const [assignments, setAssignments] = useState([]);
+  const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
 
@@ -19,7 +20,13 @@ const TeacherAssignments = () => {
       .then((res) => setAssignments(res.data || []))
       .catch((err) => toast.error(err.response?.data?.message || "Assignments not loaded"))
       .finally(() => setLoading(false));
+
+    getClasses()
+      .then((res) => setClasses(res.data || []))
+      .catch(() => {});
   }, []);
+
+  const formSections = classes.find((c) => c._id === form.classId)?.sections || [];
 
   const updateForm = (field, value) => setForm((c) => ({ ...c, [field]: value }));
 
@@ -47,10 +54,10 @@ const TeacherAssignments = () => {
   return (
     <PageShell
       title="Assignments"
-      subtitle="Send assignments to students by section."
+      subtitle="Send assignments to students by class and section."
       actions={
         <button type="button" onClick={() => setShowForm((v) => !v)}
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-500 px-4 text-sm font-semibold text-white hover:bg-indigo-400">
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-500">
           <Plus size={18} /> New Assignment
         </button>
       }
@@ -66,10 +73,27 @@ const TeacherAssignments = () => {
                 placeholder="e.g. Chapter 5 Questions" required />
             </label>
             <label className="block">
+              <span className="mb-2 block text-sm font-medium">Standard / Class</span>
+              <select value={form.classId}
+                onChange={(e) => setForm((c) => ({ ...c, classId: e.target.value, section: "" }))}
+                className="h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--field)] px-3 text-sm outline-none">
+                <option value="">-- All Classes --</option>
+                {classes.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+              </select>
+            </label>
+            <label className="block">
               <span className="mb-2 block text-sm font-medium">Section</span>
-              <input type="text" value={form.section} onChange={(e) => updateForm("section", e.target.value)}
-                className="h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--field)] px-3 text-sm outline-none"
-                placeholder="e.g. A  (leave blank for all)" />
+              {formSections.length > 0 ? (
+                <select value={form.section} onChange={(e) => updateForm("section", e.target.value)}
+                  className="h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--field)] px-3 text-sm outline-none">
+                  <option value="">-- Whole Class --</option>
+                  {formSections.map((s) => <option key={s._id} value={s.name}>Section {s.name}</option>)}
+                </select>
+              ) : (
+                <input type="text" value={form.section} onChange={(e) => updateForm("section", e.target.value)}
+                  className="h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--field)] px-3 text-sm outline-none"
+                  placeholder="e.g. A (leave blank for whole class)" />
+              )}
             </label>
             <label className="block">
               <span className="mb-2 block text-sm font-medium">Due Date *</span>
@@ -86,7 +110,7 @@ const TeacherAssignments = () => {
           </div>
           <div className="mt-4 flex justify-end gap-3">
             <button type="button" onClick={() => setShowForm(false)} className="h-10 rounded-lg border border-[var(--border)] px-4 text-sm">Cancel</button>
-            <button disabled={saving} className="inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-500 px-4 text-sm font-semibold text-white disabled:opacity-60">
+            <button disabled={saving} className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60">
               <Send size={16} />{saving ? "Sending…" : "Send Assignment"}
             </button>
           </div>
@@ -104,7 +128,11 @@ const TeacherAssignments = () => {
                 <div>
                   <p className="font-semibold">{item.title}</p>
                   {item.description && <p className="mt-1 text-sm text-[var(--muted)]">{item.description}</p>}
-                  {item.section && <p className="mt-1 text-xs text-indigo-400">Section: {item.section}</p>}
+                  {(item.class?.name || item.section) && (
+                    <p className="mt-1 text-xs text-blue-500">
+                      {item.class?.name || "All Classes"}{item.section ? ` — Section ${item.section}` : ""}
+                    </p>
+                  )}
                 </div>
                 <div className="ml-4 shrink-0 text-right">
                   <p className="text-xs text-[var(--muted)]">Due</p>

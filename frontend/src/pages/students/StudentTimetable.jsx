@@ -33,13 +33,13 @@ const StudentTimetable = () => {
         <div className="space-y-4">
           {timetable.map((day) => (
             <div key={day._id} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
-              <div className="bg-indigo-500/10 px-5 py-3">
-                <h2 className="font-semibold text-indigo-400">{DAY_LABELS[day.day] || day.day}</h2>
+              <div className="bg-blue-600/10 px-5 py-3">
+                <h2 className="font-semibold text-blue-500">{DAY_LABELS[day.day] || day.day}</h2>
               </div>
               <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
                 {(day.periods || []).map((period, i) => (
                   <div key={i} className="rounded-lg border border-[var(--border)] bg-[var(--field)] px-4 py-3 text-sm">
-                    <p className="text-xs font-semibold text-indigo-400 mb-1">Period {period.periodNumber || i + 1}</p>
+                    <p className="text-xs font-semibold text-blue-500 mb-1">Period {period.periodNumber || i + 1}</p>
                     <p className="font-medium text-[var(--text)]">
                       {period.subjectName || period.subject?.name || "—"}
                     </p>

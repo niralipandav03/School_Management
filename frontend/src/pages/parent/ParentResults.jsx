@@ -84,7 +84,7 @@ const ParentResults = () => {
                     <td className="px-5 py-3 text-[var(--text)]">{r.marksObtained}</td>
                     <td className="px-5 py-3 text-[var(--muted)]">{r.exam?.maxMarks || r.totalMarks}</td>
                     <td className="px-5 py-3">
-                      <span className={`font-semibold ${r.percentage >= 75 ? "text-green-400" : r.percentage >= 50 ? "text-yellow-400" : "text-red-400"}`}>
+                      <span className={`font-semibold ${r.percentage >= 75 ? "text-blue-400" : r.percentage >= 50 ? "text-yellow-400" : "text-red-400"}`}>
                         {r.percentage}%
                       </span>
                     </td>

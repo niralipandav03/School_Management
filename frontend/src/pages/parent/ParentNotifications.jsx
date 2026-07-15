@@ -15,7 +15,7 @@ const typeBadge = {
   general: "bg-blue-500/15 text-blue-400",
   exam: "bg-purple-500/15 text-purple-400",
   fee: "bg-red-500/15 text-red-400",
-  holiday: "bg-green-500/15 text-green-400",
+  holiday: "bg-blue-500/15 text-blue-400",
   urgent: "bg-orange-500/15 text-orange-400",
 };
 

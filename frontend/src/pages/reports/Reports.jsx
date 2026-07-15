@@ -80,7 +80,7 @@ function Reports() {
     attendance.forEach((rec) => {
       map[rec.status] = (map[rec.status] || 0) + 1;
     });
-    const colors = { present: "#22c55e", absent: "#ef4444", late: "#f59e0b", excused: "#6366f1" };
+    const colors = { present: "#22c55e", absent: "#ef4444", late: "#f59e0b", excused: "#16a34a" };
     return Object.entries(map).map(([status, count]) => ({ status, count, color: colors[status] || "#94a3b8" }));
   }, [attendance]);
 
@@ -110,7 +110,7 @@ function Reports() {
       title="Reports"
       subtitle="Student results, attendance, and fee analytics."
       actions={
-        <button onClick={exportActive} className="inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-500 px-4 text-sm font-semibold text-white hover:bg-indigo-400">
+        <button onClick={exportActive} className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-500">
           <Download size={18} /> Export CSV
         </button>
       }
@@ -119,7 +119,7 @@ function Reports() {
       <div className="flex flex-wrap gap-2">
         {[["students", "Students"], ["attendance", "Attendance"], ["fees", "Fees"]].map(([key, label]) => (
           <button key={key} type="button" onClick={() => setActive(key)}
-            className={`h-10 rounded-lg px-4 text-sm font-semibold ${active === key ? "bg-indigo-500 text-white" : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)]"}`}>
+            className={`h-10 rounded-lg px-4 text-sm font-semibold ${active === key ? "bg-blue-600 text-white" : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)]"}`}>
             {label}
           </button>
         ))}

@@ -8,6 +8,7 @@ import {
   ClipboardCheck,
   FileBarChart,
   GraduationCap,
+  LayoutGrid,
   LogOut,
   Menu,
   ReceiptText,
@@ -25,6 +26,7 @@ const navItems = {
     { label: "Dashboard", path: "/admin/dashboard", icon: BarChart3 },
     { label: "Students", path: "/admin/students", icon: GraduationCap },
     { label: "Teachers", path: "/admin/teachers", icon: Users },
+    { label: "Standards", path: "/admin/classes", icon: LayoutGrid },
     { label: "Courses", path: "/admin/courses", icon: School },
     { label: "Attendance", path: "/admin/attendance", icon: ClipboardCheck },
     { label: "Exams", path: "/admin/exams", icon: BookOpen },
@@ -89,11 +91,11 @@ const RoleLayout = () => {
     <aside className="flex h-full w-72 flex-col border-r border-[var(--border)] bg-[var(--surface)] p-4 backdrop-blur">
       <div className="mb-8 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-lg bg-indigo-500 text-white">
+          <span className="grid h-10 w-10 place-items-center rounded-lg bg-blue-600 text-white">
             <School size={22} />
           </span>
           <div>
-            <h1 className="text-lg font-bold text-[var(--text)]">EduAdmin</h1>
+            <h1 className="text-lg font-bold text-[var(--text)]">Growth School</h1>
             <p className="text-xs capitalize text-[var(--muted)]">{user?.role} panel</p>
           </div>
         </div>
@@ -119,7 +121,7 @@ const RoleLayout = () => {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium ${
                   isActive
-                    ? "bg-indigo-500 text-white"
+                    ? "bg-blue-600 text-white"
                     : "text-[var(--muted)] hover:bg-[var(--field)] hover:text-[var(--text)]"
                 }`
               }

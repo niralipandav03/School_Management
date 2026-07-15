@@ -1,21 +1,20 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Eye, EyeOff, GraduationCap, Heart, Lock, Mail, School, Shield } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, GraduationCap, Heart, Lock, Mail, School } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext";
 
 const ROLES = [
-  { key: "admin",   label: "Admin",   icon: Shield,        accent: "indigo",  dashPrefix: "/admin"   },
   { key: "teacher", label: "Teacher", icon: School,        accent: "blue",    dashPrefix: "/teacher" },
   { key: "student", label: "Student", icon: GraduationCap, accent: "emerald", dashPrefix: "/student" },
   { key: "parent",  label: "Parent",  icon: Heart,         accent: "amber",   dashPrefix: "/parent"  },
 ];
 
 const ACCENT = {
-  indigo:  { tab: "bg-indigo-600 text-white shadow-indigo-500/30",  focus: "focus-within:border-indigo-500",  btn: "bg-indigo-600 hover:bg-indigo-500 shadow-indigo-500/25",  icon: "text-indigo-400", ring: "bg-indigo-500/15" },
-  blue:    { tab: "bg-blue-600 text-white shadow-blue-500/30",      focus: "focus-within:border-blue-500",    btn: "bg-blue-600 hover:bg-blue-500 shadow-blue-500/25",        icon: "text-blue-400",   ring: "bg-blue-500/15"   },
-  emerald: { tab: "bg-emerald-600 text-white shadow-emerald-500/30",focus: "focus-within:border-emerald-500", btn: "bg-emerald-600 hover:bg-emerald-500 shadow-emerald-500/25",icon: "text-emerald-400",ring: "bg-emerald-500/15"},
-  amber:   { tab: "bg-amber-600 text-white shadow-amber-500/30",    focus: "focus-within:border-amber-500",   btn: "bg-amber-600 hover:bg-amber-500 shadow-amber-500/25",      icon: "text-amber-400",  ring: "bg-amber-500/15"  },
+  green:   { tab: "bg-blue-600 text-white shadow-blue-500/30",    focus: "focus-within:border-blue-600",   btn: "bg-blue-600 hover:bg-blue-500 shadow-blue-500/25",      icon: "text-blue-400",  ring: "bg-blue-500/15"  },
+  blue:    { tab: "bg-blue-600 text-white shadow-blue-500/30",      focus: "focus-within:border-blue-500",    btn: "bg-blue-600 hover:bg-blue-500 shadow-blue-500/25",         icon: "text-blue-400",   ring: "bg-blue-500/15"   },
+  emerald: { tab: "bg-emerald-600 text-white shadow-emerald-500/30",focus: "focus-within:border-emerald-500", btn: "bg-emerald-600 hover:bg-emerald-500 shadow-emerald-500/25", icon: "text-emerald-400",ring: "bg-emerald-500/15" },
+  amber:   { tab: "bg-amber-600 text-white shadow-amber-500/30",    focus: "focus-within:border-amber-500",   btn: "bg-amber-600 hover:bg-amber-500 shadow-amber-500/25",       icon: "text-amber-400",  ring: "bg-amber-500/15"  },
 };
 
 const UnifiedLogin = () => {
@@ -23,13 +22,14 @@ const UnifiedLogin = () => {
   const [params] = useSearchParams();
   const { isAuthenticated, dashboardPath, login, logout } = useAuth();
 
-  const initialRole = ROLES.find((r) => r.key === params.get("role")) ? params.get("role") : "admin";
+  const initialRole = ROLES.find((r) => r.key === params.get("role")) ? params.get("role") : "teacher";
   const [role, setRole]         = useState(initialRole);
   const [form, setForm]         = useState({ email: "", password: "" });
   const [showPass, setShowPass] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   if (isAuthenticated) return <Navigate to={dashboardPath} replace />;
+  if (params.get("role") === "admin") return <Navigate to="/admin/login" replace />;
 
   const current = ROLES.find((r) => r.key === role);
   const a       = ACCENT[current.accent];
@@ -54,13 +54,11 @@ const UnifiedLogin = () => {
     }
   };
 
-  const fillDemo = () => setForm(DEMO[role]);
-
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0a0f1e] px-4 py-10">
       {/* bg blobs */}
-      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-indigo-600/15 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-purple-600/15 blur-3xl" />
+      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-blue-600/15 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-amber-500/15 blur-3xl" />
 
       <div className="relative z-10 w-full max-w-md">
         {/* Back link */}
@@ -79,7 +77,7 @@ const UnifiedLogin = () => {
           </div>
 
           {/* Role tabs */}
-          <div className="mb-6 grid grid-cols-4 gap-1.5 rounded-xl border border-white/8 bg-white/3 p-1.5">
+          <div className="mb-6 grid grid-cols-3 gap-1.5 rounded-xl border border-white/8 bg-white/3 p-1.5">
             {ROLES.map(({ key, label, icon: RIcon, accent }) => (
               <button
                 key={key}
@@ -141,19 +139,18 @@ const UnifiedLogin = () => {
           </form>
 
           {/* Register links */}
-          {role !== "admin" && (
-            <p className="mt-5 text-center text-sm text-gray-500">
-              Don't have an account?{" "}
-              <Link to={`/register?role=${role}`} className={`font-semibold transition hover:underline ${a.icon}`}>
-                Register as {current.label}
-              </Link>
-            </p>
-          )}
-          {role === "admin" && (
-            <p className="mt-5 text-center text-xs text-gray-600">
-              Admin accounts are created by the system administrator only.
-            </p>
-          )}
+          <p className="mt-4 text-center text-sm text-gray-500">
+            Don't have an account?{" "}
+            <Link to={`/register?role=${role}`} className={`font-semibold transition hover:underline ${a.icon}`}>
+              Register as {current.label}
+            </Link>
+          </p>
+          <p className="mt-3 text-center text-xs text-gray-600">
+            Are you an admin?{" "}
+            <Link to="/admin/login" className="font-semibold text-gray-400 transition hover:underline">
+              Admin sign in
+            </Link>
+          </p>
         </div>
       </div>
     </main>

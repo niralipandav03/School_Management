@@ -182,8 +182,8 @@ function TeacherAttendanceView() {
             <button key={cls._id} onClick={() => selectClass(cls)}
               className={`px-3.5 py-2 rounded-xl text-sm font-bold transition-all ${
                 selClass?._id === cls._id
-                  ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/25 scale-[1.04]"
-                  : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)] hover:border-indigo-500/30"
+                  ? "bg-blue-700 text-white shadow-lg shadow-blue-600/25 scale-[1.04]"
+                  : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)] hover:border-blue-600/30"
               }`}>
               {cls.name}
             </button>
@@ -225,10 +225,10 @@ function TeacherAttendanceView() {
             <div className="flex-1 min-w-40">
               <label className="block text-sm font-medium text-[var(--text)] mb-1.5">Attendance Date</label>
               <input type="date" value={date} onChange={e => setDate(e.target.value)}
-                className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--field)] px-3 text-sm text-[var(--text)] outline-none focus:border-indigo-500 transition-colors" />
+                className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--field)] px-3 text-sm text-[var(--text)] outline-none focus:border-blue-600 transition-colors" />
             </div>
             <button onClick={() => loadStudents(selClass, selSec)} disabled={loading}
-              className="flex items-center gap-2 h-11 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white hover:bg-indigo-500 transition-colors disabled:opacity-60">
+              className="flex items-center gap-2 h-11 rounded-xl bg-blue-700 px-6 text-sm font-bold text-white hover:bg-blue-600 transition-colors disabled:opacity-60">
               <Users size={16}/>{loading ? "Loading…" : "Load Students"}
             </button>
           </div>
@@ -399,9 +399,9 @@ function AdminAttendanceView() {
             <h2 className="font-bold text-[var(--text)] flex-1">Attendance Records</h2>
             <input type="date" value={dateFilter} onChange={e=>setDateFilter(e.target.value)}
               className="h-9 rounded-xl border border-[var(--border)] bg-[var(--field)] px-3 text-sm text-[var(--text)] outline-none"/>
-            <button onClick={()=>load(dateFilter)} className="h-9 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors">Filter</button>
+            <button onClick={()=>load(dateFilter)} className="h-9 rounded-xl bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-600 transition-colors">Filter</button>
           </div>
-          <label className="mb-3 flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--field)] px-3 focus-within:border-indigo-500 transition-colors">
+          <label className="mb-3 flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--field)] px-3 focus-within:border-blue-600 transition-colors">
             <Search size={14} className="text-[var(--muted)]"/>
             <input value={search} onChange={e=>setSearch(e.target.value)}
               className="h-9 w-full bg-transparent text-sm text-[var(--text)] outline-none" placeholder="Search name, roll, section…"/>

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { BookOpen, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { addExam, deleteExam, getExams, updateExam } from "../../api/examApi";
+import { getClasses } from "../../api/studentApi";
+import { getCourses } from "../../api/courseApi";
 import { useAuth } from "../../context/AuthContext";
 import PageShell from "../../components/ui/PageShell";
 import Modal from "../../components/ui/Modal";
@@ -13,6 +15,8 @@ const EMPTY_FORM = {
   maxMarks: 100,
   passingMarks: 40,
   examType: "unit_test",
+  classId: "",
+  subject: "",
   section: "",
   description: "",
 };
@@ -35,6 +39,8 @@ function Exams() {
   const role = user?.role || "student"; // admin | teacher | student
 
   const [exams, setExams] = useState([]);
+  const [classes, setClasses] = useState([]);
+  const [subjects, setSubjects] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -49,6 +55,17 @@ function Exams() {
       .then((res) => setExams(res.data || []))
       .catch((err) => toast.error(err.response?.data?.message || "Exams not loaded"))
       .finally(() => setLoading(false));
+
+    getClasses()
+      .then((res) => setClasses(res.data?.data || []))
+      .catch(() => {});
+
+    getCourses()
+      .then((res) => {
+        const courses = res.data || [];
+        setSubjects(courses.flatMap((c) => (c.subjects || []).map((s) => ({ ...s, courseName: c.name }))));
+      })
+      .catch(() => {});
   }, []);
 
   const filtered = useMemo(() => {
@@ -77,6 +94,8 @@ function Exams() {
       maxMarks: exam.maxMarks ?? 100,
       passingMarks: exam.passingMarks ?? 40,
       examType: exam.examType || "unit_test",
+      classId: exam.class?._id || "",
+      subject: exam.subject?._id || "",
       section: exam.section || "",
       description: exam.description || "",
     });
@@ -101,6 +120,8 @@ function Exams() {
         ...form,
         maxMarks: Number(form.maxMarks),
         passingMarks: Number(form.passingMarks),
+        classId: form.classId || undefined,
+        subject: form.subject || undefined,
       };
       if (editing) {
         const res = await updateExam(editing._id, payload);
@@ -149,7 +170,7 @@ function Exams() {
           <button
             type="button"
             onClick={openAdd}
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-500 px-4 text-sm font-semibold text-white hover:bg-indigo-400"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-500"
           >
             <Plus size={18} /> Add Exam
           </button>
@@ -160,7 +181,7 @@ function Exams() {
       <div className="grid gap-4 sm:grid-cols-3">
         {[
           ["Total Exams", exams.length, "text-[var(--text)]"],
-          ["Upcoming", upcomingCount, "text-indigo-400"],
+          ["Upcoming", upcomingCount, "text-blue-500"],
           ["Past", exams.length - upcomingCount, "text-[var(--muted)]"],
         ].map(([label, count, cls]) => (
           <div key={label} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
@@ -190,6 +211,8 @@ function Exams() {
               <thead className="text-[var(--muted)]">
                 <tr className="border-b border-[var(--border)]">
                   <th className="py-3 font-medium">Exam Name</th>
+                  <th className="py-3 font-medium">Standard</th>
+                  <th className="py-3 font-medium">Subject</th>
                   <th className="py-3 font-medium">Date</th>
                   <th className="py-3 font-medium">Type</th>
                   <th className="py-3 font-medium">Marks</th>
@@ -204,6 +227,8 @@ function Exams() {
                   return (
                     <tr key={exam._id} className="border-b border-[var(--border)] last:border-0">
                       <td className="py-4 font-medium">{exam.name}</td>
+                      <td className="py-4 text-[var(--muted)]">{exam.class?.name || "—"}</td>
+                      <td className="py-4 text-[var(--muted)]">{exam.subject?.name || "—"}</td>
                       <td className="py-4 text-[var(--muted)]">{fmt(exam.examDate)}</td>
                       <td className="py-4 text-[var(--muted)]">{typeLabel(exam.examType)}</td>
                       <td className="py-4 text-[var(--muted)]">
@@ -214,7 +239,7 @@ function Exams() {
                         <span
                           className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
                             isUpcoming
-                              ? "bg-indigo-500/15 text-indigo-400"
+                              ? "bg-blue-600/15 text-blue-500"
                               : "bg-[var(--field)] text-[var(--muted)]"
                           }`}
                         >
@@ -228,7 +253,7 @@ function Exams() {
                               <button
                                 type="button"
                                 onClick={() => openEdit(exam)}
-                                className="grid h-9 w-9 place-items-center rounded-lg text-indigo-400 hover:bg-indigo-500/10"
+                                className="grid h-9 w-9 place-items-center rounded-lg text-blue-500 hover:bg-blue-600/10"
                                 title="Edit exam"
                               >
                                 <Pencil size={16} />
@@ -302,6 +327,34 @@ function Exams() {
             </label>
 
             <label className="block">
+              <span className="mb-2 block text-sm font-medium">Standard / Class</span>
+              <select
+                value={form.classId}
+                onChange={(e) => upd("classId", e.target.value)}
+                className="h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--field)] px-3 text-sm outline-none"
+              >
+                <option value="">-- Select Standard --</option>
+                {classes.map((c) => (
+                  <option key={c._id} value={c._id}>{c.name}</option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block">
+              <span className="mb-2 block text-sm font-medium">Subject</span>
+              <select
+                value={form.subject}
+                onChange={(e) => upd("subject", e.target.value)}
+                className="h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--field)] px-3 text-sm outline-none"
+              >
+                <option value="">-- Select Subject --</option>
+                {subjects.map((s) => (
+                  <option key={s._id} value={s._id}>{s.name} ({s.courseName})</option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block">
               <span className="mb-2 block text-sm font-medium">Max Marks</span>
               <input
                 type="number"
@@ -350,7 +403,7 @@ function Exams() {
               </button>
               <button
                 disabled={saving}
-                className="h-10 rounded-lg bg-indigo-500 px-5 text-sm font-semibold text-white disabled:opacity-60"
+                className="h-10 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white disabled:opacity-60"
               >
                 {saving ? "Saving…" : editing ? "Update" : "Add Exam"}
               </button>

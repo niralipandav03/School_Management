@@ -24,8 +24,17 @@ const studentSchema = new mongoose.Schema(
 studentSchema.pre("save", async function (next) {
   if (this.studentUniqueId) return next();
   const year = new Date().getFullYear();
-  const count = await mongoose.model("Student").countDocuments();
-  this.studentUniqueId = `EDU-${year}-${String(count + 1).padStart(5, "0")}`;
+  const prefix = `EDU-${year}-`;
+  // Derive the next number from the highest existing studentUniqueId rather than a document
+  // count, which drifts out of sync (and collides) as soon as any student is deleted.
+  const last = await mongoose
+    .model("Student")
+    .findOne({ studentUniqueId: new RegExp(`^${prefix}`) })
+    .sort({ studentUniqueId: -1 })
+    .select("studentUniqueId")
+    .lean();
+  const lastNum = last ? parseInt(last.studentUniqueId.slice(prefix.length), 10) : 0;
+  this.studentUniqueId = `${prefix}${String(lastNum + 1).padStart(5, "0")}`;
   next();
 });
 

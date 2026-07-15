@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@variant dark (html.dark &);
+
 :root {
   --bg: #0f172a;
   --surface: rgba(30, 41, 59, 0.82);

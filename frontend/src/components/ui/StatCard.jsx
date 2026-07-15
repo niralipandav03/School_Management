@@ -7,7 +7,7 @@ const StatCard = ({ label, value, detail, icon: Icon }) => {
           <h2 className="mt-3 text-3xl font-bold text-[var(--text)]">{value}</h2>
         </div>
         {Icon ? (
-          <span className="grid h-10 w-10 place-items-center rounded-lg bg-indigo-500/15 text-indigo-400">
+          <span className="grid h-10 w-10 place-items-center rounded-lg bg-blue-600/15 text-blue-600">
             <Icon size={20} />
           </span>
         ) : null}

@@ -8,7 +8,7 @@ import Loader from "../../components/ui/Loader";
 const gradeColor = (grade) => {
   if (!grade) return "text-[var(--muted)]";
   if (["A+", "A"].includes(grade)) return "text-emerald-400";
-  if (grade === "B") return "text-indigo-400";
+  if (grade === "B") return "text-blue-500";
   if (grade === "C") return "text-yellow-400";
   return "text-red-400";
 };

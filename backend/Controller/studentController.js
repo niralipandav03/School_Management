@@ -187,28 +187,18 @@ const getMyAssignments = async (req, res) => {
   const student = await Student.findOne({ user: req.user._id });
   if (!student) return res.status(404).json({ success: false, message: "Student profile not found" });
 
-  // Build a query that matches assignments sent to this student's section.
-  // Teachers create assignments with class=null and a section string, so we
-  // must NOT require class to match — only section matters.
-  const query = {};
+  // Match assignments targeted at this student's exact class+section, at
+  // their whole class (section left blank by the teacher), or broadcast to
+  // everyone (both class and section left blank). Section alone is never
+  // enough — section letters aren't unique across classes, so matching on
+  // section without also matching class would leak assignments to students
+  // in a different class that happens to share the same section letter.
+  const query = { $or: [{ class: null, section: { $in: [null, ""] } }] };
 
-  if (student.section) {
-    // Match assignments for this section OR assignments with no section (broadcast to all)
-    query.section = { $in: [student.section, null, ""] };
-  }
-
-  // If the student also has a class, additionally allow assignments targeted
-  // at their class (regardless of section).
   if (student.class) {
+    query.$or.push({ class: student.class, section: { $in: [null, ""] } });
     if (student.section) {
-      // (section matches) OR (class matches) — use $or so either criterion is enough
-      query.$or = [
-        { section: { $in: [student.section, null, ""] } },
-        { class: student.class },
-      ];
-      delete query.section; // $or already covers it
-    } else {
-      query.class = student.class;
+      query.$or.push({ class: student.class, section: student.section });
     }
   }
 
@@ -235,17 +225,14 @@ const getMyTimetable = async (req, res) => {
   const student = await Student.findOne({ user: req.user._id });
   if (!student) return res.status(404).json({ success: false, message: "Student profile not found" });
 
-  // Teachers create timetables by section only (no classId is sent from the form).
-  // Filtering by both section AND class would produce zero results because the
-  // stored timetable has class=null. So we prefer section over class.
+  // Timetables are keyed by class+section together, so a student only ever
+  // sees the timetable for their own class+section — never another class's
+  // timetable that happens to reuse the same section letter.
   const filter = {};
-  if (student.section) {
-    filter.section = student.section;
-  } else if (student.class) {
-    filter.class = student.class;
-  }
+  if (student.class) filter.class = student.class;
+  if (student.section) filter.section = student.section;
 
-  const timetable = await Timetable.find(filter).sort({ day: 1 });
+  const timetable = await Timetable.find(filter).populate("class", "name").sort({ day: 1 });
   res.json({ success: true, data: timetable });
 };
 

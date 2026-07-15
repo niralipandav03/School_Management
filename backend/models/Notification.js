@@ -11,7 +11,7 @@ const notificationSchema = new mongoose.Schema(
     },
     targetRole: {
       type: String,
-      enum: ["all", "admin", "teacher", "student"],
+      enum: ["all", "admin", "teacher", "student", "parent"],
       default: "all",
     },
     targetClass: { type: mongoose.Schema.Types.ObjectId, ref: "Class" },

@@ -62,7 +62,7 @@ const StudentExams = () => {
         </div>
         <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
           <p className="text-sm text-[var(--muted)]">Upcoming</p>
-          <h2 className="mt-2 text-3xl font-bold text-indigo-400">{upcoming.length}</h2>
+          <h2 className="mt-2 text-3xl font-bold text-blue-500">{upcoming.length}</h2>
         </div>
         <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
           <p className="text-sm text-[var(--muted)]">Completed</p>
@@ -72,12 +72,12 @@ const StudentExams = () => {
 
       {/* Next exam highlight */}
       {upcoming[0] && (
-        <div className="flex items-start gap-4 rounded-lg border border-indigo-500/30 bg-indigo-500/10 p-5">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-indigo-500/20 text-indigo-400">
+        <div className="flex items-start gap-4 rounded-lg border border-blue-600/30 bg-blue-600/10 p-5">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-blue-600/20 text-blue-500">
             <CalendarDays size={22} />
           </span>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-indigo-400">Next Exam</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-blue-500">Next Exam</p>
             <h3 className="mt-0.5 text-lg font-bold">{upcoming[0].name}</h3>
             <p className="mt-1 text-sm text-[var(--muted)]">
               {fmt(upcoming[0].examDate)} &nbsp;·&nbsp; {EXAM_TYPE_LABELS[upcoming[0].examType] || upcoming[0].examType}
@@ -91,7 +91,7 @@ const StudentExams = () => {
               <span className="mt-2 inline-block rounded-full bg-yellow-500/15 px-2.5 py-0.5 text-xs font-semibold text-yellow-400">Tomorrow</span>
             )}
             {daysLeft(upcoming[0].examDate) > 1 && daysLeft(upcoming[0].examDate) <= 7 && (
-              <span className="mt-2 inline-block rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-xs font-semibold text-indigo-400">
+              <span className="mt-2 inline-block rounded-full bg-blue-600/15 px-2.5 py-0.5 text-xs font-semibold text-blue-500">
                 In {daysLeft(upcoming[0].examDate)} days
               </span>
             )}
@@ -108,7 +108,7 @@ const StudentExams = () => {
               type="button"
               onClick={() => setTab(key)}
               className={`h-9 rounded-lg px-4 text-sm font-semibold transition-colors ${
-                tab === key ? "bg-indigo-500 text-white" : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)]"
+                tab === key ? "bg-blue-600 text-white" : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)]"
               }`}
             >
               {label}
@@ -142,7 +142,7 @@ const StudentExams = () => {
                           : isTomorrow
                           ? "bg-yellow-500/15 text-yellow-400"
                           : isSoon
-                          ? "bg-indigo-500/15 text-indigo-400"
+                          ? "bg-blue-600/15 text-blue-500"
                           : tab === "past"
                           ? "bg-[var(--field)] text-[var(--muted)]"
                           : "bg-emerald-500/15 text-emerald-400"

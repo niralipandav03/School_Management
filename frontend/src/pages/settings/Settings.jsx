@@ -67,7 +67,7 @@ function Toggle({ checked, onChange, label }) {
       <span className="text-sm">{label}</span>
       <div
         onClick={() => onChange(!checked)}
-        className={`relative h-6 w-11 rounded-full transition-colors ${checked ? "bg-indigo-500" : "bg-[var(--border)]"}`}
+        className={`relative h-6 w-11 rounded-full transition-colors ${checked ? "bg-blue-600" : "bg-[var(--border)]"}`}
       >
         <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${checked ? "translate-x-5" : "translate-x-0.5"}`} />
       </div>
@@ -108,7 +108,7 @@ const Settings = () => {
           <button type="button" onClick={handleReset} className="h-10 rounded-lg border border-[var(--border)] px-4 text-sm text-[var(--muted)] hover:text-[var(--text)]">
             Reset
           </button>
-          <button type="button" onClick={handleSave} className="inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-500 px-4 text-sm font-semibold text-white hover:bg-indigo-400">
+          <button type="button" onClick={handleSave} className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-500">
             <Save size={16} /> Save
           </button>
         </div>
@@ -119,7 +119,7 @@ const Settings = () => {
         <nav className="flex shrink-0 flex-row gap-1 overflow-x-auto lg:w-48 lg:flex-col">
           {TABS.map(({ key, label, icon: Icon }) => (
             <button key={key} type="button" onClick={() => setActiveTab(key)}
-              className={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium whitespace-nowrap ${activeTab === key ? "bg-indigo-500 text-white" : "text-[var(--muted)] hover:bg-[var(--field)] hover:text-[var(--text)]"}`}>
+              className={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium whitespace-nowrap ${activeTab === key ? "bg-blue-600 text-white" : "text-[var(--muted)] hover:bg-[var(--field)] hover:text-[var(--text)]"}`}>
               <Icon size={16} /> {label}
             </button>
           ))}
@@ -273,7 +273,7 @@ const Settings = () => {
                   </select>
                 </label>
               </div>
-              <div className="mt-6 rounded-lg bg-indigo-500/10 p-4 text-sm text-indigo-300">
+              <div className="mt-6 rounded-lg bg-blue-600/10 p-4 text-sm text-blue-300">
                 <p className="font-medium">Admin credentials</p>
                 <p className="mt-1 text-[var(--muted)]">To change the admin password, log out and use the password reset flow, or update directly in the database.</p>
               </div>

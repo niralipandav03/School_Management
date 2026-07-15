@@ -109,7 +109,7 @@ function StudentFeesView() {
                   <td className="py-4">
                     {fee.status !== "paid" && (
                       <button type="button" onClick={() => { setPaying(fee); setPayAmount(String(fee.amount - fee.paidAmount)); }}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-indigo-500 px-3 text-xs font-semibold text-white hover:bg-indigo-400">
+                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-500">
                         <IndianRupee size={12} /> Pay Now
                       </button>
                     )}
@@ -222,7 +222,7 @@ function AdminFeesView() {
       subtitle="Manage all student fees — add, collect, and track payments."
       actions={
         <button onClick={() => setShowForm((v) => !v)}
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-500 px-4 text-sm font-semibold text-white hover:bg-indigo-400">
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-500">
           <Plus size={18} /> Add Fee
         </button>
       }
@@ -261,7 +261,7 @@ function AdminFeesView() {
           </div>
           <div className="mt-4 flex justify-end gap-3">
             <button type="button" onClick={() => setShowForm(false)} className="h-10 rounded-lg border border-[var(--border)] px-4 text-sm">Cancel</button>
-            <button disabled={saving} className="h-10 rounded-lg bg-indigo-500 px-4 text-sm font-semibold text-white disabled:opacity-60">{saving ? "Saving…" : "Save Fee"}</button>
+            <button disabled={saving} className="h-10 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60">{saving ? "Saving…" : "Save Fee"}</button>
           </div>
         </form>
       )}

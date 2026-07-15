@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  BadgeCheck, Edit3, GraduationCap, LayoutGrid,
+  BadgeCheck, Edit3, Eye, GraduationCap, LayoutGrid,
   List, Plus, Search, Trash2, Users, X,
 } from "lucide-react";
 import toast from "react-hot-toast";
@@ -10,7 +10,7 @@ import Modal from "../../components/ui/Modal";
 import Loader from "../../components/ui/Loader";
 
 /* ── constants ────────────────────────────────────────────────────── */
-const inputCls = "h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--field)] px-3 text-sm text-[var(--text)] outline-none focus:border-indigo-500 transition-colors";
+const inputCls = "h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--field)] px-3 text-sm text-[var(--text)] outline-none focus:border-blue-600 transition-colors";
 
 const STATUS_CLS = {
   active:   "bg-emerald-500/12 text-emerald-400",
@@ -59,27 +59,38 @@ const Field = ({ label, children, span2 = false }) => (
   </label>
 );
 
+const DetailItem = ({ label, value, span2 = false, capitalize = false }) => (
+  <div className={span2 ? "sm:col-span-2" : ""}>
+    <p className="text-[11px] font-bold uppercase tracking-widest text-[var(--muted)]">{label}</p>
+    <p className={`mt-0.5 text-sm text-[var(--text)] ${capitalize ? "capitalize" : ""}`}>{value || "—"}</p>
+  </div>
+);
+
 const UniqueIdBadge = ({ id }) =>
   id ? (
-    <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5">
-      <BadgeCheck size={10} className="text-indigo-400 shrink-0" />
-      <span className="text-[10px] font-bold text-indigo-400 font-mono tracking-wide">{id}</span>
+    <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-600/10 border border-blue-600/20 px-2 py-0.5">
+      <BadgeCheck size={10} className="text-blue-500 shrink-0" />
+      <span className="text-[10px] font-bold text-blue-500 font-mono tracking-wide">{id}</span>
     </div>
   ) : null;
 
 /* ── Student Card (grid view) ─────────────────────────────────────── */
-const StudentCard = ({ student, onEdit, onDelete }) => {
+const StudentCard = ({ student, onView, onEdit, onDelete }) => {
   const isActive = student.user?.isActive !== false;
   return (
-    <div className="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 flex flex-col gap-3 hover:border-indigo-500/30 hover:shadow-lg hover:shadow-indigo-500/5 transition-all duration-200">
+    <div className="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 flex flex-col gap-3 hover:border-blue-600/30 hover:shadow-lg hover:shadow-blue-600/5 transition-all duration-200">
       {/* top row */}
       <div className="flex items-start justify-between gap-2">
-        <div className="h-11 w-11 rounded-2xl bg-indigo-500/15 flex items-center justify-center shrink-0">
-          <GraduationCap size={20} className="text-indigo-400" />
+        <div className="h-11 w-11 rounded-2xl bg-blue-600/15 flex items-center justify-center shrink-0">
+          <GraduationCap size={20} className="text-blue-500" />
         </div>
         <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button onClick={() => onView(student)}
+            className="h-7 w-7 grid place-items-center rounded-lg text-[var(--muted)] hover:bg-[var(--field)] hover:text-[var(--text)] transition-colors">
+            <Eye size={13} />
+          </button>
           <button onClick={() => onEdit(student)}
-            className="h-7 w-7 grid place-items-center rounded-lg text-indigo-400 hover:bg-indigo-500/10 transition-colors">
+            className="h-7 w-7 grid place-items-center rounded-lg text-blue-500 hover:bg-blue-600/10 transition-colors">
             <Edit3 size={13} />
           </button>
           <button onClick={() => onDelete(student)}
@@ -104,7 +115,7 @@ const StudentCard = ({ student, onEdit, onDelete }) => {
           Roll: <strong className="text-[var(--text)]">{student.rollNumber}</strong>
         </span>
         {student.section && (
-          <span className="rounded-lg bg-indigo-500/10 border border-indigo-500/15 px-2 py-0.5 text-[11px] font-bold text-indigo-400">
+          <span className="rounded-lg bg-blue-600/10 border border-blue-600/15 px-2 py-0.5 text-[11px] font-bold text-blue-500">
             Sec {student.section}
           </span>
         )}
@@ -140,6 +151,7 @@ export default function Students() {
   const [saving,    setSaving]    = useState(false);
   const [open,      setOpen]      = useState(false);
   const [editing,   setEditing]   = useState(null);
+  const [viewing,   setViewing]   = useState(null);
   const [form,      setForm]      = useState(initialForm);
   const [viewMode,  setViewMode]  = useState("grid"); // "grid" | "table"
   const [search,    setSearch]    = useState("");
@@ -151,7 +163,7 @@ export default function Students() {
     try {
       const [sRes, cRes] = await Promise.all([getStudents(), getClasses()]);
       setStudents(sRes.data?.data || []);
-      setClasses(cRes.data || []);
+      setClasses(cRes.data?.data || []);
     } catch {
       toast.error("Failed to load data");
     } finally {
@@ -202,6 +214,7 @@ export default function Students() {
 
   const openAdd  = () => { setEditing(null); setForm(initialForm); setOpen(true); };
   const openEdit = (s) => { setEditing(s); setForm(toForm(s)); setOpen(true); };
+  const openView = (s) => setViewing(s);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -262,16 +275,16 @@ export default function Students() {
           {/* view toggle */}
           <div className="flex rounded-xl border border-[var(--border)] overflow-hidden">
             <button onClick={() => setViewMode("grid")}
-              className={`h-9 w-9 grid place-items-center transition-colors ${viewMode === "grid" ? "bg-indigo-600 text-white" : "bg-[var(--field)] text-[var(--muted)] hover:text-[var(--text)]"}`}>
+              className={`h-9 w-9 grid place-items-center transition-colors ${viewMode === "grid" ? "bg-blue-700 text-white" : "bg-[var(--field)] text-[var(--muted)] hover:text-[var(--text)]"}`}>
               <LayoutGrid size={15} />
             </button>
             <button onClick={() => setViewMode("table")}
-              className={`h-9 w-9 grid place-items-center transition-colors ${viewMode === "table" ? "bg-indigo-600 text-white" : "bg-[var(--field)] text-[var(--muted)] hover:text-[var(--text)]"}`}>
+              className={`h-9 w-9 grid place-items-center transition-colors ${viewMode === "table" ? "bg-blue-700 text-white" : "bg-[var(--field)] text-[var(--muted)] hover:text-[var(--text)]"}`}>
               <List size={15} />
             </button>
           </div>
           <button onClick={openAdd}
-            className="inline-flex h-9 items-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors">
+            className="inline-flex h-9 items-center gap-2 rounded-xl bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-600 transition-colors">
             <Plus size={16} /> Add Student
           </button>
         </div>
@@ -318,7 +331,7 @@ export default function Students() {
 
       {/* ══ SEARCH + STATS ══ */}
       <div className="flex flex-wrap items-center gap-3">
-        <label className="flex flex-1 min-w-48 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 focus-within:border-indigo-500 transition-colors">
+        <label className="flex flex-1 min-w-48 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 focus-within:border-blue-600 transition-colors">
           <Search size={15} className="text-[var(--muted)] shrink-0" />
           <input value={search} onChange={(e) => setSearch(e.target.value)}
             className="h-9 w-full bg-transparent text-sm outline-none placeholder:text-[var(--muted)]"
@@ -326,7 +339,7 @@ export default function Students() {
           {search && <button onClick={() => setSearch("")}><X size={13} className="text-[var(--muted)]" /></button>}
         </label>
         <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2">
-          <Users size={14} className="text-indigo-400" />
+          <Users size={14} className="text-blue-500" />
           <span className="text-sm font-semibold text-[var(--text)]">{filtered.length}</span>
           <span className="text-xs text-[var(--muted)]">students</span>
         </div>
@@ -339,7 +352,7 @@ export default function Students() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filtered.map((s) => (
-              <StudentCard key={s._id} student={s} onEdit={openEdit} onDelete={handleDelete} />
+              <StudentCard key={s._id} student={s} onView={openView} onEdit={openEdit} onDelete={handleDelete} />
             ))}
           </div>
         )
@@ -369,7 +382,7 @@ export default function Students() {
                       </td>
                       <td className="px-4 py-3 text-[var(--muted)] text-xs">{s.class?.name || "—"}</td>
                       <td className="px-4 py-3">
-                        {s.section ? <span className="rounded-lg bg-indigo-500/10 border border-indigo-500/15 px-2.5 py-1 text-xs font-bold text-indigo-400">Sec {s.section}</span> : "—"}
+                        {s.section ? <span className="rounded-lg bg-blue-600/10 border border-blue-600/15 px-2.5 py-1 text-xs font-bold text-blue-500">Sec {s.section}</span> : "—"}
                       </td>
                       <td className="px-4 py-3 font-mono text-xs text-[var(--muted)]">{s.rollNumber}</td>
                       <td className="px-4 py-3 text-xs text-[var(--muted)]">{s.phone || "—"}</td>
@@ -383,7 +396,8 @@ export default function Students() {
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex gap-1">
-                          <button onClick={() => openEdit(s)} className="h-8 w-8 grid place-items-center rounded-lg text-indigo-400 hover:bg-indigo-500/10 transition-colors"><Edit3 size={14} /></button>
+                          <button onClick={() => openView(s)} className="h-8 w-8 grid place-items-center rounded-lg text-[var(--muted)] hover:bg-[var(--field)] hover:text-[var(--text)] transition-colors"><Eye size={14} /></button>
+                          <button onClick={() => openEdit(s)} className="h-8 w-8 grid place-items-center rounded-lg text-blue-500 hover:bg-blue-600/10 transition-colors"><Edit3 size={14} /></button>
                           <button onClick={() => handleDelete(s)} className="h-8 w-8 grid place-items-center rounded-lg text-red-400 hover:bg-red-500/10 transition-colors"><Trash2 size={14} /></button>
                         </div>
                       </td>
@@ -397,14 +411,61 @@ export default function Students() {
         </div>
       )}
 
+      {/* ══ VIEW DETAILS MODAL ══ */}
+      {viewing && (
+        <Modal title="Student Details" onClose={() => setViewing(null)}>
+          <div className="space-y-4">
+            <div className="flex items-center gap-4">
+              <div className="h-14 w-14 rounded-2xl bg-blue-600/15 flex items-center justify-center shrink-0">
+                <GraduationCap size={26} className="text-blue-500" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-lg font-bold text-[var(--text)] truncate">{viewing.user?.name || "—"}</p>
+                <p className="text-sm text-[var(--muted)] truncate">{viewing.user?.email}</p>
+              </div>
+              <span className={`ml-auto rounded-lg px-2.5 py-1 text-[11px] font-semibold shrink-0 ${
+                viewing.user?.isActive !== false ? STATUS_CLS.active : STATUS_CLS.inactive
+              }`}>
+                {viewing.user?.isActive !== false ? "Active" : "Inactive"}
+              </span>
+            </div>
+
+            <UniqueIdBadge id={viewing.studentUniqueId} />
+
+            <div className="grid gap-4 sm:grid-cols-2 rounded-xl border border-[var(--border)] bg-[var(--field)] p-4">
+              <DetailItem label="Roll Number" value={viewing.rollNumber} />
+              <DetailItem label="Standard / Class" value={viewing.class?.name} />
+              <DetailItem label="Section" value={viewing.section ? `Section ${viewing.section}` : ""} />
+              <DetailItem label="Gender" value={viewing.gender} capitalize />
+              <DetailItem label="Phone" value={viewing.phone} />
+              <DetailItem label="Course" value={viewing.course?.name} />
+              <DetailItem label="Father's Name" value={viewing.fatherName} />
+              <DetailItem label="Mother's Name" value={viewing.motherName} />
+              <DetailItem label="Address" value={viewing.address} span2 />
+            </div>
+
+            <div className="flex justify-end gap-3 pt-2 border-t border-[var(--border)]">
+              <button type="button" onClick={() => setViewing(null)}
+                className="h-10 rounded-xl border border-[var(--border)] px-5 text-sm text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--field)] transition-colors">
+                Close
+              </button>
+              <button type="button" onClick={() => { setViewing(null); openEdit(viewing); }}
+                className="h-10 rounded-xl bg-blue-700 px-6 text-sm font-bold text-white hover:bg-blue-600 transition-colors">
+                Edit Student
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
       {/* ══ MODAL ══ */}
       {open && (
         <Modal title={editing ? "Edit Student" : "Add New Student"} onClose={() => setOpen(false)}>
           {editing?.studentUniqueId && (
-            <div className="mb-4 flex items-center gap-2 rounded-xl border border-indigo-500/20 bg-indigo-500/8 px-4 py-2.5">
-              <BadgeCheck size={14} className="text-indigo-400" />
+            <div className="mb-4 flex items-center gap-2 rounded-xl border border-blue-600/20 bg-blue-600/8 px-4 py-2.5">
+              <BadgeCheck size={14} className="text-blue-500" />
               <span className="text-xs text-[var(--muted)]">Unique ID:</span>
-              <span className="text-sm font-bold text-indigo-400 font-mono tracking-wider">{editing.studentUniqueId}</span>
+              <span className="text-sm font-bold text-blue-500 font-mono tracking-wider">{editing.studentUniqueId}</span>
               <span className="text-[11px] text-[var(--muted)] ml-auto italic">auto-generated</span>
             </div>
           )}
@@ -468,7 +529,7 @@ export default function Students() {
             </Field>
             <Field label="Address" span2>
               <textarea value={form.address} onChange={(e) => setF("address", e.target.value)} rows={2}
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--field)] p-3 text-sm text-[var(--text)] outline-none focus:border-indigo-500 resize-none transition-colors"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--field)] p-3 text-sm text-[var(--text)] outline-none focus:border-blue-600 resize-none transition-colors"
                 placeholder="Home address" />
             </Field>
 
@@ -478,7 +539,7 @@ export default function Students() {
                 Cancel
               </button>
               <button disabled={saving}
-                className="h-10 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white hover:bg-indigo-500 disabled:opacity-60 transition-colors">
+                className="h-10 rounded-xl bg-blue-700 px-6 text-sm font-bold text-white hover:bg-blue-600 disabled:opacity-60 transition-colors">
                 {saving ? "Saving…" : editing ? "Update Student" : "Add Student"}
               </button>
             </div>
@@ -494,8 +555,8 @@ const ClassTab = ({ label, count, active, onClick }) => (
   <button onClick={onClick}
     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
       active
-        ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/25 scale-[1.03]"
-        : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)] hover:border-indigo-500/30"
+        ? "bg-blue-700 text-white shadow-lg shadow-blue-600/25 scale-[1.03]"
+        : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)] hover:border-blue-600/30"
     }`}>
     {label}
     <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-black ${active ? "bg-white/20 text-white" : "bg-[var(--field)] text-[var(--muted)]"}`}>{count}</span>

@@ -119,7 +119,7 @@ function Courses() {
       title="Courses"
       subtitle="Admin CRUD with validation: add, edit, search, and delete courses."
       actions={
-        <button type="button" onClick={openAdd} className="inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-500 px-4 text-sm font-semibold text-white hover:bg-indigo-400">
+        <button type="button" onClick={openAdd} className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-500">
           <Plus size={18} />
           Add
         </button>
@@ -154,7 +154,7 @@ function Courses() {
                     <td className="max-w-sm truncate py-4 text-[var(--muted)]">{course.description || "-"}</td>
                     <td className="py-4">
                       <div className="flex gap-2">
-                        <button type="button" onClick={() => openEdit(course)} className="grid h-9 w-9 place-items-center rounded-lg text-indigo-400 hover:bg-indigo-500/10" aria-label="Edit course" title="Edit course">
+                        <button type="button" onClick={() => openEdit(course)} className="grid h-9 w-9 place-items-center rounded-lg text-blue-500 hover:bg-blue-600/10" aria-label="Edit course" title="Edit course">
                           <Edit3 size={17} />
                         </button>
                         <button type="button" onClick={() => handleDelete(course)} className="grid h-9 w-9 place-items-center rounded-lg text-red-400 hover:bg-red-500/10" aria-label="Delete course" title="Delete course">
@@ -188,7 +188,7 @@ function Courses() {
             </label>
             <div className="flex justify-end gap-3">
               <button type="button" onClick={() => setOpen(false)} className="h-10 rounded-lg border border-[var(--border)] px-4">Cancel</button>
-              <button disabled={saving} className="h-10 rounded-lg bg-indigo-500 px-4 font-semibold text-white disabled:opacity-60">{saving ? "Saving..." : editing ? "Update" : "Save"}</button>
+              <button disabled={saving} className="h-10 rounded-lg bg-blue-600 px-4 font-semibold text-white disabled:opacity-60">{saving ? "Saving..." : editing ? "Update" : "Save"}</button>
             </div>
           </form>
         </Modal>

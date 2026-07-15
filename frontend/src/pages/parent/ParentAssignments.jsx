@@ -57,8 +57,8 @@ const ParentAssignments = () => {
         <div className="space-y-4">
           {active.length > 0 && (
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
-              <div className="border-b border-[var(--border)] bg-green-500/5 px-5 py-3">
-                <h3 className="font-semibold text-green-400">Active Assignments ({active.length})</h3>
+              <div className="border-b border-[var(--border)] bg-blue-500/5 px-5 py-3">
+                <h3 className="font-semibold text-blue-400">Active Assignments ({active.length})</h3>
               </div>
               <div className="divide-y divide-[var(--border)]">
                 {active.map((a) => (
